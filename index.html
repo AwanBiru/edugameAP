@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>EduGame: Algoritma & Pemrograman</title>
+<style>
+  /* ==============================================================
+     TEMA CYBER SYSTEM & HACKING TERMINAL
+     ============================================================== */
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Inter:wght@400;600;700;900&display=swap');
+
+  :root {
+    --bg-dark: #090c10;
+    --bg-panel: #161b22;
+    --bg-card: #21262d;
+    
+    --neon-cyan: #58a6ff;
+    --neon-cyan-glow: rgba(88, 166, 255, 0.4);
+    
+    --neon-green: #238636;
+    --neon-green-glow: rgba(35, 134, 54, 0.4);
+    
+    --neon-red: #da3633;
+    --neon-orange: #f0883e;
+    --neon-purple: #bc8cff;
+    
+    --text-main: #c9d1d9;
+    --text-dim: #8b949e;
+    
+    --font-code: 'Fira Code', monospace;
+    --font-ui: 'Inter', sans-serif;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  .hidden { display: none !important; }
+
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background-color: var(--bg-dark);
+    overflow: hidden; font-family: var(--font-ui); color: var(--text-main);
+  }
+
+  /* Efek Scanline & Grid Digital */
+  body::before {
+    content: ''; position: absolute; inset: 0; z-index: -2; opacity: 0.03;
+    background-size: 40px 40px;
+    background-image: linear-gradient(to right, #ffffff 1px, transparent 1px), linear-gradient(to bottom, #ffffff 1px, transparent 1px);
+  }
+  body::after {
+    content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+    background-size: 100% 4px, 3px 100%;
+    opacity: 0.2;
+  }
+
+  #viewport { position: fixed; inset: 0; overflow: hidden; perspective: 1000px; }
+  #stage {
+    position: absolute; top: 0; left: 0; width: 1280px; height: 720px;
+    transform-origin: top left; overflow: hidden; user-select: none;
+  }
+  
+  .screen { 
+    position: absolute; inset: 0; display: flex; flex-direction: column; 
+    opacity: 0; visibility: hidden; 
+    transform: scale(0.95);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+    z-index: 1; padding: 20px;
+  }
+  .screen.active { opacity: 1; visibility: visible; transform: scale(1); z-index: 10; }
+
+  /* ====== Tombol Cyber ====== */
+  .btn-3d {
+    background: rgba(88, 166, 255, 0.05); border: 1px solid var(--neon-cyan); border-radius: 4px; cursor: pointer;
+    font-weight: 700; color: var(--neon-cyan); transition: all 0.2s; text-transform: uppercase;
+    letter-spacing: 2px; text-align: center; display: inline-flex; justify-content: center; align-items: center;
+    font-family: var(--font-code); box-shadow: inset 0 0 10px rgba(88,166,255,0.1); position: relative; overflow: hidden;
+  }
+  .btn-3d::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(88,166,255,0.4), transparent); transition: 0.5s; }
+  .btn-3d:hover:not([disabled])::before { left: 100%; }
+  .btn-3d:hover:not([disabled]) { background: var(--neon-cyan-glow); color: #fff; text-shadow: 0 0 5px #fff; box-shadow: inset 0 0 20px var(--neon-cyan); }
+  .btn-3d:active:not([disabled]) { transform: translateY(2px); box-shadow: none; }
+  
+  .btn-hijau { border-color: var(--neon-green); color: var(--neon-green); box-shadow: inset 0 0 10px rgba(35,134,54,0.1); background: rgba(35, 134, 54, 0.05); }
+  .btn-hijau::before { background: linear-gradient(90deg, transparent, rgba(35,134,54,0.4), transparent); }
+  .btn-hijau:hover:not([disabled]) { background: var(--neon-green); color: #fff; box-shadow: 0 0 20px var(--neon-green-glow); }
+  
+  .btn-merah { border-color: var(--neon-red); color: var(--neon-red); background: rgba(218, 54, 51, 0.05);}
+  .btn-merah:hover:not([disabled]) { background: var(--neon-red); color: #fff; box-shadow: 0 0 20px rgba(218,54,51,0.4); }
+
+  .btn-ungu { border-color: var(--neon-purple); color: var(--neon-purple); background: rgba(188, 140, 255, 0.05);}
+  .btn-ungu:hover:not([disabled]) { background: var(--neon-purple); color: #fff; box-shadow: 0 0 20px rgba(188, 140, 255, 0.4); }
+
+  .icon-btn {
+    width: 45px; height: 45px; border: 1px solid #30363d; border-radius: 4px; cursor: pointer;
+    background: var(--bg-card); color: var(--text-main); font-size: 20px;
+    display: flex; align-items: center; justify-content: center; transition: all 0.2s; font-family: var(--font-code);
+  }
+  .icon-btn:hover { border-color: var(--neon-cyan); color: var(--neon-cyan); box-shadow: 0 0 10px var(--neon-cyan-glow);}
+
+  /* ====== HEADER / TOPBAR ====== */
+  .topbar {
+    z-index: 5; height: 60px; flex: 0 0 60px;
+    display: flex; align-items: center; gap: 15px; padding: 0 25px;
+    background: var(--bg-panel); border: 1px solid #30363d; margin-bottom: 20px;
+    border-left: 4px solid var(--neon-cyan);
+  }
+  .judul-bar { font-family: var(--font-code); font-weight: 700; font-size: 18px; color: var(--text-main); letter-spacing: 1px; }
+  .judul-bar span { color: var(--neon-cyan); }
+  .judul-bar small { font-family: var(--font-ui); font-size: 12px; color: var(--text-dim); margin-left: 10px; font-weight: normal;}
+  .spacer { flex: 1; }
+
+  /* ====== LAYOUT DASHBOARD SYSTEM ====== */
+  .dashboard-grid { display: flex; gap: 25px; flex: 1; min-height: 0; }
+  
+  /* Sidebar Status Kiri */
+  .dash-sidebar { flex: 0 0 320px; display: flex; flex-direction: column; gap: 15px; }
+  .sys-panel { background: var(--bg-panel); border: 1px solid #30363d; padding: 20px; position: relative; }
+  .sys-panel::before { content:''; position:absolute; top:0; left:0; width:15px; height:15px; border-top: 2px solid var(--neon-cyan); border-left: 2px solid var(--neon-cyan); }
+  .sys-panel::after { content:''; position:absolute; bottom:0; right:0; width:15px; height:15px; border-bottom: 2px solid var(--neon-cyan); border-right: 2px solid var(--neon-cyan); }
+  
+  .sys-panel h3 { font-family: var(--font-code); color: var(--neon-cyan); margin: 0 0 15px; font-size: 16px; border-bottom: 1px dashed #30363d; padding-bottom: 10px; text-transform: uppercase;}
+  .sys-info-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 10px; color: var(--text-main); font-family: var(--font-code);}
+  .sys-info-row span.val { color: var(--neon-green); }
+
+  /* Main Area Kanan (List Modul) */
+  .dash-main { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-content: start; }
+  
+  .sys-module {
+    background: var(--bg-card); border: 1px solid #30363d; cursor: pointer; transition: 0.3s;
+    display: flex; flex-direction: column; position: relative; overflow: hidden;
+  }
+  .sys-module:hover:not(.locked) { border-color: var(--neon-cyan); transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.5), inset 0 0 20px rgba(88,166,255,0.05); }
+  
+  .mod-header { background: #0d1117; padding: 8px 15px; font-family: var(--font-code); font-size: 12px; color: var(--text-dim); border-bottom: 1px solid #30363d; display: flex; justify-content: space-between;}
+  .mod-body { display: flex; padding: 20px; align-items: center; gap: 20px; flex: 1; }
+  .mod-icon { font-size: 45px; background: rgba(255,255,255,0.05); width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px dashed #30363d; }
+  .mod-info h4 { margin: 0 0 5px; font-size: 20px; font-family: var(--font-code); color: #fff; letter-spacing: 1px;}
+  .mod-info p { margin: 0; font-size: 13px; color: var(--text-dim); line-height: 1.4;}
+  
+  .sys-module.locked { opacity: 0.6; cursor: not-allowed; filter: grayscale(1); }
+  .lock-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; font-size: 40px; z-index: 2; backdrop-filter: blur(2px);}
+  .sys-module.locked .lock-overlay { display: flex; }
+  
+  .sys-module:nth-child(2):hover:not(.locked) { border-color: var(--neon-orange); box-shadow: inset 0 0 20px rgba(240,136,62,0.05); }
+  .sys-module:nth-child(3):hover:not(.locked) { border-color: var(--neon-green); box-shadow: inset 0 0 20px rgba(35,134,54,0.05); }
+  .sys-module:nth-child(4):hover:not(.locked) { border-color: var(--neon-red); box-shadow: inset 0 0 20px rgba(218,54,51,0.05); }
+
+  /* BADGE COMPLETED SERAGAM */
+  .status-badge { font-family: var(--font-code); font-size: 10px; font-weight: bold; padding: 3px 8px; border-radius: 4px; display: none; background: rgba(35,134,54,0.2); color: var(--neon-green); border: 1px solid var(--neon-green); }
+
+  /* ====== KONTEN GAME / MATERI ====== */
+  .content { position: relative; z-index: 4; flex: 1; overflow: hidden; display: flex; flex-direction: column; background: var(--bg-panel); border: 1px solid #30363d; padding: 25px; position: relative;}
+  .content::after { content:''; position:absolute; top:2px; left:2px; bottom:2px; right:2px; border: 1px dashed rgba(255,255,255,0.05); pointer-events:none; }
+  
+  .center-col { display: flex; flex-direction: column; height: 100%; min-height: 0; justify-content: center; z-index: 2; }
+  .navbar { z-index: 5; height: 60px; flex: 0 0 60px; display: flex; align-items: center; justify-content: space-between; margin-top: 15px; border-top: 1px dashed #30363d; padding-top: 15px;}
+  .nav-btn { min-width: 180px; height: 45px; font-size: 14px; }
+  .nav-btn[disabled] { opacity: 0.3; cursor: not-allowed; border-color: var(--text-dim); color: var(--text-dim); box-shadow: none; background: transparent; }
+
+  /* ====== BELAJAR ====== */
+  .belajar-frame { flex:1; display:flex; gap: 30px; min-height:0; z-index: 2;}
+  .belajar-img-sisi { 
+      flex: 0 0 35%; background: #090c10; border: 1px solid #30363d; border-radius: 4px; 
+      display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative;
+  }
+  
+  /* GAMBAR FULL COVER UNTUK ASSET SENDIRI */
+  .belajar-img-sisi img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 1;
+  }
+
+  .belajar-img-sisi::before { content: 'GUSTY LAZUARDI S.T., Gr. - SMKS CHOIRIYAH LUMAJANG'; position: absolute; top: 10px; left: 10px; font-family: var(--font-code); font-size: 10px; color: var(--text-dim); z-index: 2; text-shadow: 0 0 5px #000;}
+  .belajar-img-sisi span { font-size: 120px; filter: drop-shadow(0 0 20px rgba(255,255,255,0.2)); position: relative; z-index: 2;}
+  
+  .belajar-teks-sisi { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:15px; padding-right: 15px; font-size: 16px; line-height: 1.6;}
+  .belajar-teks-sisi h2 { margin:0; font-family: var(--font-code); font-size:24px; color:var(--neon-cyan); border-bottom: 1px solid #30363d; padding-bottom: 10px;}
+  .belajar-intro { color: #fff; font-weight: 600; background: rgba(88,166,255,0.05); padding: 15px; border-left: 3px solid var(--neon-cyan); }
+  .belajar-isi b { color: var(--neon-orange); font-family: var(--font-code); font-weight: normal; background: rgba(240,136,62,0.1); padding: 2px 6px; border-radius: 4px;}
+  
+  .belajar-kuis { margin-top:auto; padding:20px; background:#090c10; border:1px solid #30363d; border-radius:4px; }
+  .belajar-kuis .bk-tanya { font-family: var(--font-code); color:var(--neon-orange); font-size:14px; margin:0 0 15px; }
+
+  /* ====== SOAL & INTERAKTIF ====== */
+  .akt-instruksi { font-family: var(--font-code); font-size: 16px; color: var(--text-dim); text-align: center; margin-bottom: 25px; letter-spacing: 1px; text-transform: uppercase; }
+  .akt-instruksi::before, .akt-instruksi::after { content: ' // '; color: var(--neon-cyan); }
+  
+  .soal-split { display: flex; gap: 30px; flex: 1; min-height: 0; z-index: 2;}
+  .soal-kiri {
+    flex: 0 0 45%; background: #090c10; border-radius: 4px; padding: 25px;
+    border: 1px solid #30363d; display: flex; flex-direction: column; gap: 15px; overflow-y: auto;
+  }
+  .soal-label { font-family: var(--font-code); font-size: 12px; color: var(--neon-orange); background: rgba(240,136,62,0.1); padding: 4px 10px; width: fit-content; border: 1px solid rgba(240,136,62,0.3);}
+  .soal-teks { font-size: 18px; line-height: 1.6; color: #fff; font-family: var(--font-code);}
+  
+  .opsi-kanan { flex: 1; display: flex; flex-direction: column; gap: 15px; justify-content: center; overflow-y: auto; }
+  .opsi { 
+    background: #090c10; border: 1px solid #30363d; border-radius: 4px; padding: 15px 20px; 
+    font-size: 15px; cursor: pointer; display: flex; align-items: center; gap: 15px; 
+    transition: all 0.2s; color: var(--text-main); font-family: var(--font-code);
+  }
+  .opsi:hover { border-color: var(--neon-cyan); background: rgba(88,166,255,0.05); }
+  .opsi .bul { width: 30px; height: 30px; border-radius: 2px; background: #21262d; border: 1px solid #30363d; color: var(--text-dim); display: flex; align-items: center; justify-content: center; font-weight: bold; flex-shrink: 0; }
+  
+  .opsi.benar { border-color: var(--neon-green) !important; background: rgba(35,134,54,0.1) !important; color: var(--neon-green) !important; }
+  .opsi.benar .bul { background: var(--neon-green) !important; color: #000; border-color: var(--neon-green) !important;}
+  .opsi.salah { border-color: var(--neon-red) !important; background: rgba(218,54,51,0.1) !important; color: var(--neon-red) !important; }
+  .opsi.salah .bul { background: var(--neon-red) !important; color: #fff; border-color: var(--neon-red) !important;}
+  .opsi.terpilih-netral { border-color: var(--neon-cyan) !important; background: rgba(88,166,255,0.1) !important; box-shadow: inset 0 0 10px rgba(88,166,255,0.2); }
+  .opsi.terpilih-netral .bul { background: var(--neon-cyan) !important; color: #000; border-color: var(--neon-cyan) !important;}
+
+  /* ====== KUSTOMISASI TYPING & CODING ====== */
+  .typing-target { font-family: var(--font-code); font-size: 22px; color: #fff; background: rgba(88,166,255,0.05); padding: 20px; border: 1px solid var(--neon-cyan); border-radius: 4px; margin-bottom: 20px; line-height: 1.5; letter-spacing: 1px; text-align: center; }
+  .typing-highlight { color: var(--neon-green); text-shadow: 0 0 10px var(--neon-green-glow); }
+  .typing-error { color: var(--neon-red); background: rgba(218,54,51,0.2); }
+  
+  .syntax-hint { background: rgba(88,166,255,0.1); border-left: 3px solid var(--neon-cyan); color: var(--text-main); padding: 10px 15px; font-size: 13px; font-family: var(--font-code); margin-bottom: 15px; text-align: left; width: 100%; border-radius: 0 4px 4px 0;}
+  .syntax-hint b { color: var(--neon-orange); }
+
+  .code-area { font-family: var(--font-code); font-size: 14px; color: var(--neon-cyan); background: #0d1117; padding: 20px; border: 1px dashed #30363d; border-radius: 4px; white-space: pre-wrap; text-align: left; line-height: 1.6; margin-bottom: 20px; }
+  .textarea-code { width: 100%; background: #090c10; color: #fff; border: 1px solid #30363d; border-radius: 4px; padding: 15px; font-family: var(--font-code); font-size: 14px; resize: none; outline: none; transition: 0.3s; line-height: 1.6; }
+  .textarea-code:focus { border-color: var(--neon-purple); box-shadow: 0 0 15px rgba(188,140,255,0.2); }
+  .stat-box { border: 1px solid var(--neon-purple); padding: 10px 20px; border-radius: 4px; color: var(--neon-purple); background: rgba(188,140,255,0.05); font-family: var(--font-code); font-weight: bold; font-size: 16px;}
+
+  .input-form { 
+      width: 100%; padding: 15px 20px; font-size: 20px; font-family: var(--font-code); color: var(--neon-cyan); 
+      background: #090c10; border: 1px solid #30363d; border-radius: 4px; outline: none; transition: 0.3s; 
+  }
+  .input-form:focus { border-color: var(--neon-cyan); box-shadow: 0 0 15px rgba(88,166,255,0.2); }
+  .input-form:disabled { opacity: 0.8; border-color: var(--neon-green); color: var(--neon-green); }
+  .input-form::placeholder { color: #30363d; }
+
+  .blank-slot { display: inline-block; min-width: 100px; height: 30px; border-bottom: 2px dashed var(--text-dim); margin: 0 6px; text-align: center; color: var(--neon-orange); font-family: var(--font-code); cursor: pointer; padding: 0 8px;}
+  .blank-slot.terisi { border-bottom-style: solid; border-color: var(--neon-orange); }
+  
+  /* ====== MODUL JODOH & URUT ====== */
+  .jodoh-wrap { display: flex; gap: 60px; flex: 1; justify-content: center; position: relative; z-index: 2;}
+  .jodoh-kol { flex: 1; display: flex; flex-direction: column; gap: 20px; justify-content: center; position: relative; z-index: 2; }
+  .pair-item { 
+    background: #090c10; border: 1px solid #30363d; border-radius: 4px; 
+    padding: 15px; font-size: 14px; cursor: pointer; text-align: center;
+    transition: 0.2s; position: relative; z-index: 2; font-family: var(--font-code);
+  }
+  .pair-item:hover { border-color: var(--text-main); }
+  .pair-item.sel { border-color: var(--neon-cyan); background: rgba(88,166,255,0.1); box-shadow: 0 0 15px rgba(88,166,255,0.3); }
+  .pair-item.locked { border-color: var(--neon-green); color: var(--neon-green); cursor: default; background: rgba(35,134,54,0.05); }
+  .pair-item.locked-netral { border-color: var(--neon-cyan); background: rgba(88,166,255,0.1); cursor: default; }
+  .pair-item.salah { border-color: var(--neon-red); background: rgba(218,54,51,0.1); animation: shake 0.3s; }
+  
+  .urut-row { display:flex; justify-content:space-between; align-items:center; background:#090c10; border:1px solid #30363d; padding:12px 15px; margin-bottom:12px; border-radius:4px; font-size:15px; font-family: var(--font-code);}
+  
+  .feedback { border-radius: 4px; padding: 15px 20px; font-size: 15px; display: none; text-align: left; margin-top: 20px; position: relative; z-index: 3; border: 1px solid; line-height: 1.5; font-family: var(--font-code);}
+  .feedback.show { display: block; animation: slideUp 0.3s ease-out; }
+  .feedback.ok { background: rgba(35,134,54,0.1); border-color: var(--neon-green); color: #fff; border-left: 4px solid var(--neon-green);}
+  .feedback.ok span { color: var(--neon-green); font-size: 13px; }
+  .feedback.no { background: rgba(218,54,51,0.1); border-color: var(--neon-red); color: #fff; border-left: 4px solid var(--neon-red);}
+  .feedback.no span { font-size: 13px; color: var(--text-dim); }
+
+  @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-5px);} 75%{transform:translateX(5px);} }
+  @keyframes slideUp { 0% { transform: translateY(10px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
+
+  /* ====== LOADING SCREEN HACKING ====== */
+  #loading-screen {
+    position: fixed; inset: 0; background: #000; z-index: 9999;
+    display: flex; flex-direction: column; justify-content: center; padding: 50px;
+    opacity: 0; visibility: hidden; transition: opacity 0.5s; font-family: var(--font-code);
+  }
+  .hack-text-container { flex: 1; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 20px; font-size: 14px; color: var(--neon-green); line-height: 1.6; text-shadow: 0 0 5px rgba(35,134,54,0.5);}
+  .hack-line { margin: 0; }
+  .hack-line.error { color: var(--neon-red); }
+  .hack-line.warn { color: var(--neon-orange); }
+  .hack-progress { width: 100%; height: 4px; background: #161b22; position: relative; margin-bottom: 10px;}
+  .hack-bar { height: 100%; width: 0%; background: var(--neon-cyan); box-shadow: 0 0 10px var(--neon-cyan); transition: width 0.1s; }
+  .hack-status { color: var(--neon-cyan); font-size: 18px; font-weight: bold; }
+
+  /* ====== LAYAR DATABASE PENGETAHUAN ====== */
+  .db-grid { display: flex; gap: 20px; height: 100%; }
+  .db-sidebar { flex: 0 0 250px; border-right: 1px solid #30363d; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; padding-right: 15px;}
+  .db-topic-btn { background: transparent; border: 1px solid transparent; color: var(--text-dim); padding: 12px 15px; text-align: left; font-family: var(--font-code); font-size: 13px; cursor: pointer; transition: 0.2s; border-radius: 4px; }
+  .db-topic-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
+  .db-topic-btn.active { background: rgba(88,166,255,0.1); border-left: 3px solid var(--neon-cyan); color: var(--neon-cyan); }
+  .db-main { flex: 1; padding-left: 10px; overflow-y: auto; font-size: 15px; line-height: 1.6; }
+  .db-main h2 { font-family: var(--font-code); color: var(--neon-cyan); border-bottom: 1px dashed #30363d; padding-bottom: 10px; margin-top: 0;}
+  .db-main ul { padding-left: 20px; }
+  .db-main li { margin-bottom: 10px; }
+  .db-main code { background: #0d1117; padding: 2px 6px; border: 1px solid #30363d; border-radius: 3px; color: var(--neon-orange); font-family: var(--font-code); font-size: 13px;}
+
+  /* Modals & Popups */
+  .modal-bg { position: absolute; inset: 0; z-index: 100; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; }
+  .modal-bg.show { display: flex; animation: fadeIn 0.2s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal { width: 500px; max-width: 90%; background: var(--bg-dark); border-radius: 4px; padding: 35px; position: relative; border: 1px solid #30363d; box-shadow: 0 0 50px rgba(88,166,255,0.1); text-align: center; transform: scale(0.9); animation: modalPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;}
+  .modal::before { content:''; position:absolute; top:0; left:0; width:100%; height:3px; background: var(--neon-cyan); }
+  @keyframes modalPop { to { transform: scale(1); } }
+  .modal h3 { margin: 0 0 15px; font-family: var(--font-code); font-size: 22px; color: #fff; text-transform: uppercase;}
+  .modal h3::before { content: '>'; color: var(--neon-cyan); margin-right: 10px; }
+  .tutup { position: absolute; top: 15px; right: 15px; background: transparent; border: none; font-size: 20px; color: var(--text-dim); cursor: pointer; transition: 0.2s; font-family: var(--font-code);}
+  .tutup:hover { color: var(--neon-red); }
+
+  /* ====== POPUP NOTIFIKASI SYSTEM (TOAST TENGAH) ====== */
+  .sys-toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.9);
+      z-index: 99999;
+      color: #fff;
+      padding: 20px 30px;
+      border-radius: 8px;
+      font-family: var(--font-code);
+      font-size: 16px;
+      text-align: center;
+      line-height: 1.6;
+      backdrop-filter: blur(4px);
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+  }
+  .sys-toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, -50%) scale(1);
+  }
+  /* Varian Warna Toast */
+  .sys-toast.error {
+      background: rgba(218, 54, 51, 0.85);
+      border: 2px solid var(--neon-red);
+      box-shadow: 0 0 30px rgba(218, 54, 51, 0.6);
+  }
+  .sys-toast.success {
+      background: rgba(35, 134, 54, 0.85);
+      border: 2px solid var(--neon-green);
+      box-shadow: 0 0 30px rgba(35, 134, 54, 0.6);
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg-dark); }
+  ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--neon-cyan); }
+</style>
+</head>
+<body>
+
+<!-- TOAST SYSTEM (TENGAH LAYAR) -->
+<div id="sys-toast" class="sys-toast"></div>
+
+<!-- FULL SCREEN HACKING LOADING -->
+<div id="loading-screen">
+   <div class="hack-text-container" id="hack-text"></div>
+   <div class="hack-progress"><div class="hack-bar" id="load-fill"></div></div>
+   <div class="hack-status" id="loading-text">ESTABLISHING CONNECTION... 0%</div>
+</div>
+
+<div id="viewport">
+  <div id="stage">
+    
+    <!-- LAYAR JUDUL -->
+    <section id="scr-judul" class="screen active">
+      <div style="position: absolute; top: 25px; right: 25px; z-index: 10;">
+        <button class="icon-btn" onclick="openModal('modal-info')">i</button>
+      </div>
+      <div class="center-col" style="align-items: center; text-align: center;">
+        <div style="font-size: 60px; color: var(--neon-cyan); margin-bottom: 20px; font-family: var(--font-code); font-weight: 700; text-shadow: 0 0 20px var(--neon-cyan-glow);">
+           &lt; / &gt;
+        </div>
+        <div style="font-family: var(--font-code); color: var(--text-dim); margin-bottom: 5px; font-size: 14px;">[ SYS_ADMIN: GUSTYLAZUARDI ]</div>
+        <div style="font-family: var(--font-code); color: var(--neon-cyan); padding: 5px 20px; border: 1px solid var(--neon-cyan); margin-bottom: 30px; font-size: 16px; background: rgba(88,166,255,0.05);">SMKS CHOIRIYAH LUMAJANG</div>
+        
+        <h1 style="font-family: var(--font-code); color: #fff; font-size: 50px; margin: 0 0 10px; text-transform: uppercase;">ALGORITMA <span style="color:var(--neon-cyan)">&</span> PEMROGRAMAN</h1>
+        <p style="color: var(--text-dim); font-size: 18px; letter-spacing: 2px; margin-bottom: 40px; font-family: var(--font-code);">Phase E_ // Initialize Code</p>
+        
+        <button class="btn-3d" style="padding: 15px 50px; font-size: 18px;" onclick="openModal('modal-login')">Connect_System()</button>
+      </div>
+    </section>
+    
+    <!-- LAYAR MENU UTAMA (DASHBOARD) -->
+    <section id="scr-menu" class="screen">
+      <div class="topbar">
+        <div class="judul-bar"><span>/</span>root<span>/</span>menu_utama</div>
+        <div class="spacer"></div>
+        <div id="welcome-msg" style="font-family: var(--font-code); color: #fff; font-size: 14px;">USER: root</div>
+        <button class="icon-btn" style="margin-left: 20px;" onclick="goJudul()">⌂</button>
+      </div>
+      
+      <div class="dashboard-grid">
+          <!-- Sidebar HUD Kiri -->
+          <div class="dash-sidebar">
+              <div class="sys-panel">
+                  <h3>System_Status</h3>
+                  <div class="sys-info-row"><span>Host</span> <span class="val">SMKS-CH</span></div>
+                  <div class="sys-info-row"><span>Admin</span> <span class="val">GustyLazuardi</span></div>
+                  <div class="sys-info-row"><span>Uptime</span> <span class="val" id="uptime-val">00:00:12</span></div>
+                  <div class="sys-info-row"><span>Phase</span> <span class="val" style="color:var(--neon-orange)">E_Class X</span></div>
+              </div>
+
+              <div class="sys-panel" style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center;">
+                  <div style="font-size: 40px; margin-bottom:10px;">🗄️</div>
+                  <p style="font-family: var(--font-code); font-size: 12px; color: var(--text-dim); margin:0 0 15px;">Akses seluruh definisi dan referensi syntax algoritma disini.</p>
+                  <button class="btn-3d btn-ungu" style="width:100%; padding: 12px;" onclick="bukaPengetahuan()">Database.db</button>
+              </div>
+          </div>
+
+          <!-- Main Modul Kanan -->
+          <div class="dash-main">
+              <!-- Modul 1 -->
+              <div class="sys-module" id="card-modul" onclick="if(!this.classList.contains('locked')) startBelajar()">
+                  <div class="mod-header"><span>/bin/Materi.md</span> <span class="status-badge" id="badge-modul">COMPLETED</span></div>
+                  <div class="mod-body">
+                      <div class="mod-icon">📖</div>
+                      <div class="mod-info">
+                          <h4>Teori Dasar</h4>
+                          <p>Konsep algoritma & prosedural</p>
+                      </div>
+                  </div>
+              </div>
+              
+              <!-- Modul 2 -->
+              <div class="sys-module locked" id="card-simulasi" onclick="if(!this.classList.contains('locked')) startBermain()">
+                  <div class="lock-overlay">🔒</div>
+                  <div class="mod-header"><span>/bin/Simulasi.exe</span> <span class="status-badge" id="badge-simulasi">COMPLETED</span></div>
+                  <div class="mod-body">
+                      <div class="mod-icon">⚙️</div>
+                      <div class="mod-info">
+                          <h4>Mini Game</h4>
+                          <p>Simulasi logika flowchart</p>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- Modul 3 -->
+              <div class="sys-module locked" id="card-evaluasi" onclick="if(!this.classList.contains('locked')) startBerlatih()">
+                  <div class="lock-overlay">🔒</div>
+                  <div class="mod-header"><span>/bin/Tantangan.sh</span> <span class="status-badge" id="badge-evaluasi">COMPLETED</span></div>
+                  <div class="mod-body">
+                      <div class="mod-icon">⚡</div>
+                      <div class="mod-info">
+                          <h4>Tantangan</h4>
+                          <p>Kuis mengetik & uji syntax</p>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- Modul 4 (Latihan Mengetik) -->
+              <div class="sys-module locked" id="card-ketik" onclick="if(!this.classList.contains('locked')) startKetik()">
+                  <div class="lock-overlay">🔒</div>
+                  <div class="mod-header"><span>/bin/Typing.exe</span> <span class="status-badge" id="badge-ketik">COMPLETED</span></div>
+                  <div class="mod-body">
+                      <div class="mod-icon">⌨️</div>
+                      <div class="mod-info">
+                          <h4>Latihan Mengetik</h4>
+                          <p>Tes akurasi 10 jari (5 Level)</p>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- Modul 5 (Boss 1: Uji Pengetahuan) -->
+              <div class="sys-module locked" id="card-uji" onclick="if(!this.classList.contains('locked')) openModal('modal-rules-uji')">
+                  <div class="lock-overlay">🔒</div>
+                  <div class="mod-header"><span>/sys/UjiPengetahuan.sys</span> <span class="status-badge" id="badge-uji">COMPLETED</span></div>
+                  <div class="mod-body">
+                      <div class="mod-icon">☠️</div>
+                      <div class="mod-info">
+                          <h4>Uji Pengetahuan</h4>
+                          <p>Critical test system terpadu</p>
+                      </div>
+                  </div>
+              </div>
+
+              <!-- Modul 6 (Boss 2: Speed Coding) -->
+              <div class="sys-module locked" id="card-ngoding" onclick="if(!this.classList.contains('locked')) openModal('modal-rules-ngoding')">
+                  <div class="lock-overlay">🔒</div>
+                  <div class="mod-header"><span>/sys/SpeedCode.sys</span> <span class="status-badge" id="badge-ngoding">COMPLETED</span></div>
+                  <div class="mod-body">
+                      <div class="mod-icon">⏱️</div>
+                      <div class="mod-info">
+                          <h4>Speed Coding</h4>
+                          <p>Uji ketangkasan sintaks</p>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+    </section>
+
+    <!-- LAYAR DATABASE PENGETAHUAN -->
+    <section id="scr-pengetahuan" class="screen">
+      <div class="topbar" style="border-left-color: var(--neon-purple);">
+        <div class="judul-bar"><span style="color:var(--neon-purple)">/</span>root<span>/</span>Database.db</div>
+        <div class="spacer"></div>
+        <button class="btn-3d btn-merah" style="padding: 8px 15px; font-size:12px;" onclick="tutupPengetahuan()">Return()</button>
+      </div>
+      <div class="content" style="padding: 0;">
+         <div class="db-grid">
+             <!-- Sidebar Navigasi -->
+             <div class="db-sidebar" id="db-nav">
+                 <button class="db-topic-btn active" onclick="showDb('db-prosedural', this)">> Pemrograman_Prosedural</button>
+                 <button class="db-topic-btn" onclick="showDb('db-flowchart', this)">> Notasi_Flowchart</button>
+                 <button class="db-topic-btn" onclick="showDb('db-var', this)">> Variabel_&_Konstanta</button>
+                 <button class="db-topic-btn" onclick="showDb('db-tipe', this)">> Tipe_Data</button>
+                 <button class="db-topic-btn" onclick="showDb('db-kontrol', this)">> Struktur_Kontrol</button>
+                 <button class="db-topic-btn" onclick="showDb('db-error', this)">> Jenis_Error</button>
+             </div>
+             
+             <!-- Konten Database -->
+             <div class="db-main">
+                 <div id="db-prosedural" class="db-content">
+                     <h2>Pemrograman Prosedural</h2>
+                     <p>Paradigma pemrograman di mana instruksi atau perintah dieksekusi secara <b>berurutan</b> (sekuensial), baris demi baris dari atas ke bawah. Komputer tidak membaca secara acak.</p>
+                     <p>Karakteristik utama: Menggunakan pemecahan masalah langkah demi langkah (Algoritma).</p>
+                 </div>
+                 
+                 <div id="db-flowchart" class="db-content hidden">
+                     <h2>Notasi Flowchart (Diagram Alir)</h2>
+                     <p>Representasi visual dari sebuah algoritma menggunakan simbol baku:</p>
+                     <ul>
+                         <li><code>OVAL</code> (Terminator) : Digunakan untuk titik <b>Mulai</b> (Start) dan <b>Selesai</b> (End).</li>
+                         <li><code>JAJARGENJANG</code> : Digunakan untuk <b>Input</b> data atau menampilkan <b>Output</b>.</li>
+                         <li><code>PERSEGI</code> : Digunakan untuk <b>Proses</b> (misal: operasi perhitungan atau penugasan nilai).</li>
+                         <li><code>BELAH KETUPAT</code> : Digunakan untuk <b>Keputusan / Percabangan (Decision)</b> yang bernilai Ya/Tidak.</li>
+                     </ul>
+                 </div>
+                 
+                 <div id="db-var" class="db-content hidden">
+                     <h2>Variabel & Konstanta</h2>
+                     <ul>
+                         <li><code>Variabel</code> : Tempat penyimpanan data di memori yang nilainya <b>bisa diubah-ubah</b> selama program berjalan. (Sifat dinamis).</li>
+                         <li><code>Konstanta</code> : Tempat penyimpanan data yang nilainya <b>tetap (tidak bisa diubah)</b> setelah didefinisikan pertama kali. (Sifat statis).</li>
+                     </ul>
+                 </div>
+
+                 <div id="db-tipe" class="db-content hidden">
+                     <h2>Tipe Data Dasar</h2>
+                     <ul>
+                         <li><code>Integer</code> : Menyimpan data angka <b>Bulat</b>. (Contoh: 10, -5, 2026).</li>
+                         <li><code>Float / Double</code> : Menyimpan data angka <b>Desimal / Pecahan</b>. (Contoh: 3.14, 0.5).</li>
+                         <li><code>String</code> : Menyimpan data berupa <b>Teks / Kumpulan Karakter</b>. Biasanya diapit tanda kutip. (Contoh: "Halo Dunia").</li>
+                         <li><code>Boolean</code> : Menyimpan data logika yang hanya memiliki dua nilai: <b>TRUE (Benar)</b> atau <b>FALSE (Salah)</b>.</li>
+                     </ul>
+                 </div>
+
+                 <div id="db-kontrol" class="db-content hidden">
+                     <h2>Struktur Kontrol</h2>
+                     <p>Untuk mengarahkan alur program (mengubah sekuensial murni):</p>
+                     <ul>
+                         <li><b>Percabangan (Decision / Branching)</b>: Menentukan jalur kode berdasarkan kondisi. 
+                             <br><i>Contoh sintaks:</i> <code>IF - ELSE</code>, <code>SWITCH - CASE</code>.</li>
+                         <li><b>Perulangan (Looping)</b>: Mengulang blok kode selama kondisi terpenuhi.
+                             <br><i>Contoh sintaks:</i> <code>FOR LOOP</code>, <code>WHILE DO</code>.</li>
+                     </ul>
+                 </div>
+
+                 <div id="db-error" class="db-content hidden">
+                     <h2>Jenis Error (Bug)</h2>
+                     <ul>
+                         <li><code>Syntax Error</code> : Kesalahan karena melanggar aturan tata bahasa pemrograman. (Contoh: Lupa titik koma `;`, salah ketik nama fungsi).</li>
+                         <li><code>Logical Error</code> : Program bisa berjalan, tapi hasilnya salah karena logika algoritmanya keliru (contoh: seharusnya ditambah malah dikurang).</li>
+                         <li><code>Runtime Error</code> : Error yang terjadi saat program sedang dieksekusi (misal: membagi angka dengan nol).</li>
+                     </ul>
+                 </div>
+             </div>
+         </div>
+      </div>
+    </section>
+    
+    <!-- LAYAR MATERI -->
+    <section id="scr-belajar" class="screen">
+      <div class="topbar">
+        <div class="judul-bar"><span>/</span>modul<span>/</span><span id="belajar-sub" style="color:#fff;">-</span></div>
+        <div class="spacer"></div>
+        <div class="progress-wrap"><span class="progress-label" id="belajar-plabel">1/2</span><div class="progress-track"><div class="progress-fill" id="belajar-pfill"></div></div></div>
+        <button class="icon-btn" style="margin-left: 20px" onclick="goMenu()">✕</button>
+      </div>
+      <div class="content" id="belajar-content"></div>
+      <div class="navbar">
+        <button class="btn-3d btn-merah nav-btn" id="belajar-prev" onclick="belajarPrev()">← PREV</button>
+        <button class="btn-3d btn-hijau nav-btn" id="belajar-next" onclick="belajarNext()">NEXT →</button>
+      </div>
+    </section>
+    
+    <!-- LAYAR SIMULASI -->
+    <section id="scr-bermain" class="screen">
+      <div class="topbar">
+        <div class="judul-bar"><span>/</span>simulasi<span>/</span><span id="bermain-sub" style="color:#fff;">-</span></div>
+        <div class="spacer"></div>
+        <div style="font-family:var(--font-code); color:var(--neon-orange); font-weight:bold; border:1px solid rgba(240,136,62,0.5); padding:5px 15px; border-radius:4px;">EXP: <span id="skor-bermain-angka" style="color:#fff">0</span></div>
+        <div class="progress-wrap" style="margin-left:20px"><span class="progress-label" id="bermain-plabel">1/3</span><div class="progress-track" style="width:100px"><div class="progress-fill" id="bermain-pfill"></div></div></div>
+        <button class="icon-btn" style="margin-left: 20px" onclick="goMenu()">✕</button>
+      </div>
+      <div class="content" id="bermain-content"></div>
+      <div class="navbar">
+        <button class="btn-3d btn-merah nav-btn" onclick="bermainPrev()">← PREV</button>
+        <button class="btn-3d btn-hijau nav-btn" id="bermain-next" onclick="bermainNext()" disabled>NEXT →</button>
+      </div>
+    </section>
+    
+    <!-- LAYAR TANTANGAN (EVALUASI) -->
+    <section id="scr-berlatih" class="screen">
+      <div class="topbar">
+        <div class="judul-bar"><span>/</span>tantangan<span>/</span>execute</div>
+        <div class="spacer"></div>
+        <div class="progress-wrap"><span class="progress-label" id="berlatih-plabel">1/4</span><div class="progress-track" style="width:120px"><div class="progress-fill" id="berlatih-pfill"></div></div></div>
+        <button class="icon-btn" style="margin-left: 20px" onclick="goMenu()">✕</button>
+      </div>
+      <div class="content" id="berlatih-content"></div>
+      <div class="navbar">
+        <button class="btn-3d btn-merah nav-btn" onclick="berlatihPrev()">← PREV</button>
+        <button class="btn-3d btn-hijau nav-btn" id="berlatih-next" onclick="berlatihNext()" disabled>NEXT →</button>
+      </div>
+    </section>
+
+    <!-- LAYAR MENGETIK 10 JARI -->
+    <section id="scr-ketik" class="screen">
+      <div class="topbar">
+        <div class="judul-bar"><span>/</span>typing_test<span>/</span>execute</div>
+        <div class="spacer"></div>
+        <div class="progress-wrap"><span class="progress-label" id="ketik-plabel">1/5</span><div class="progress-track" style="width:120px"><div class="progress-fill" id="ketik-pfill"></div></div></div>
+        <button class="icon-btn" style="margin-left: 20px" onclick="goMenu()">✕</button>
+      </div>
+      <div class="content">
+          <div class="center-col" style="max-width: 800px; margin: 0 auto; width: 100%;">
+              <div class="akt-instruksi">REPLICATE_THE_STRING</div>
+              <div id="ketik-target" class="typing-target"></div>
+              <input type="text" id="input-mengetik" class="input-form" style="text-align:center;" placeholder="Ketik di sini..." autocomplete="off">
+          </div>
+      </div>
+    </section>
+
+    <!-- LAYAR BOSS LEVEL 1 (UJI PENGETAHUAN) -->
+    <section id="scr-uji" class="screen">
+      <div class="topbar" style="border-left-color: var(--neon-red);">
+        <div class="judul-bar"><span style="color:var(--neon-red)">/</span>ujikom<span>/</span>critical_test</div>
+        <div class="spacer"></div>
+        <div style="font-family:var(--font-code); color:var(--neon-red); font-weight:bold; border:1px solid var(--neon-red); padding:5px 15px; border-radius:4px; animation: pulseRed 2s infinite;">TIME: <span id="uji-timer-angka">10:00</span></div>
+        <div class="progress-wrap" style="margin-left:20px"><span class="progress-label" id="uji-plabel">1/10</span><div class="progress-track" style="width:100px"><div class="progress-fill" id="uji-pfill"></div></div></div>
+        <button class="icon-btn" style="margin-left: 20px" onclick="goMenu()">✕</button>
+      </div>
+      <div class="content" id="uji-content"></div>
+      <div class="navbar">
+        <button class="btn-3d btn-merah nav-btn" onclick="ujiPrev()">← PREV</button>
+        <button class="btn-3d btn-hijau nav-btn" id="uji-next" onclick="ujiNext()" disabled>NEXT →</button>
+      </div>
+    </section>
+
+    <!-- LAYAR SPEED CODING (LAYOUT BARU BERSEBELAHAN KIRI KANAN) -->
+    <section id="scr-ngoding" class="screen">
+      <div class="topbar" style="border-left-color: var(--neon-purple);">
+        <div class="judul-bar"><span style="color:var(--neon-purple)">/</span>speed_code<span>/</span>critical_test</div>
+        <div class="spacer"></div>
+        <div class="stat-box" style="margin-right:15px;">WPM: <span id="ngoding-wpm">0</span></div>
+        <div class="stat-box">TIME: <span id="ngoding-timer-angka">00:00</span></div>
+        <button class="icon-btn" style="margin-left: 20px" onclick="goMenu()">✕</button>
+      </div>
+      <div class="content">
+          <div class="center-col" style="max-width: 1200px; margin: 0 auto; width: 100%; justify-content: flex-start; padding-top:10px;">
+              <div class="akt-instruksi" style="margin-bottom: 10px;">WRITE_THE_SYNTAX (100 WORDS)</div>
+              
+              <!-- PENGINGAT ATURAN (SYNTAX HINT) -->
+              <div class="syntax-hint">
+                  > <b>HINT_PYTHON:</b> Bahasa Python tidak menggunakan titik koma (<code>;</code>) atau kurung kurawal (<code>{}</code>). Python wajib menggunakan <b>Indentasi</b> (Spasi/Tab) untuk menandakan blok kode program. Perhatikan juga <i>Case Sensitive</i> (huruf besar/kecil)!
+              </div>
+
+              <!-- BUNGKUS KIRI KANAN MENGGUNAKAN FLEXBOX -->
+              <div style="display: flex; gap: 20px; width: 100%; height: 380px; margin-bottom: 15px;">
+                  <!-- KIRI: TARGET TEXT -->
+                  <div id="ngoding-target" class="code-area" style="flex: 1; margin: 0; height: 100%; max-height: none; overflow-y: auto;"></div>
+                  <!-- KANAN: TEXTAREA INPUT -->
+                  <textarea id="input-ngoding" class="textarea-code" style="flex: 1; height: 100%; margin: 0; overflow-y: auto;" placeholder="Mulai mengetik kode di sini... (Tekan TAB untuk membuat spasi Indentation)" spellcheck="false"></textarea>
+              </div>
+
+              <button class="btn-3d btn-ungu" style="width: 100%; padding: 15px;" onclick="cekNgodingFinal()">SUBMIT_CODE()</button>
+          </div>
+      </div>
+    </section>
+
+    <!-- MODAL LOGIN -->
+    <div class="modal-bg" id="modal-login">
+      <div class="modal">
+        <button class="tutup" onclick="closeModal('modal-login')">✕</button>
+        <h3>Authentication_Req</h3>
+        <p style="margin-bottom:20px; color:var(--text-dim); font-size: 14px;">Masukkan identitas ID Anda untuk memulai sesi.</p>
+        <input type="text" id="in-nama" class="input-form" style="margin-bottom:20px;" placeholder="Username..." autocomplete="off">
+        <button class="btn-3d btn-hijau" style="width:100%; height:50px; font-size:16px;" onclick="mulaiHacking()">Run_Exploit()</button>
+      </div>
+    </div>
+    
+    <!-- MODAL INFO -->
+    <div class="modal-bg" id="modal-info">
+      <div class="modal">
+        <button class="tutup" onclick="closeModal('modal-info')">✕</button>
+        <h3>System_Info</h3>
+        <p style="font-family: var(--font-code); font-weight: bold; color: #fff; margin:0">SMKS Choiriyah Lumajang</p>
+        <p style="color:var(--text-dim); margin-bottom:20px; font-size:13px;">SysAdmin: GustyLazuardi</p>
+        <div style="background: #090c10; padding: 15px; border-radius: 4px; border: 1px dashed #30363d; text-align: left; font-size:14px; line-height: 1.5;">
+            <b style="color:var(--neon-cyan)">Capaian Pembelajaran (Fase E):</b><br><br>
+            Peserta didik mampu menerapkan praktik baik konsep pemrograman prosedural dalam salah satu bahasa pemrograman prosedural dan mampu mengembangkan program yang terstruktur dalam notasi algoritma atau notasi lain, berdasarkan strategi algoritmik yang tepat.
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL CONGRATS DYNAMIC -->
+    <div class="modal-bg" id="modal-congrats">
+      <div class="modal">
+        <button class="tutup" onclick="closeModal('modal-congrats')">✕</button>
+        <div style="font-size: 60px; margin-bottom: 10px; color:var(--neon-green)">🔓</div>
+        <h3 style="margin-bottom:10px; color: var(--neon-green)">SECURITY_BYPASSED</h3>
+        <p style="font-size: 15px; margin:0; color: var(--text-main)">Level diselesaikan. Otorisasi lanjutan diberikan.</p>
+        <!-- Notifikasi ini akan diubah otomatis oleh Javascript -->
+        <p id="congrats-msg" style="color: var(--neon-red); font-family: var(--font-code); font-size: 14px; margin-top: 20px; border: 1px solid var(--neon-red); padding: 10px; background: rgba(218,54,51,0.1);">! CRITICAL: MODULE UNLOCKED !</p>
+        <button class="btn-3d btn-hijau" style="width:100%; height:50px; margin-top:20px;" onclick="closeModal('modal-congrats')">Acknowledge()</button>
+      </div>
+    </div>
+
+    <!-- MODAL RULES BOSS 1 (UJI PENGETAHUAN) -->
+    <div class="modal-bg" id="modal-rules-uji">
+      <div class="modal">
+        <button class="tutup" onclick="closeModal('modal-rules-uji')">✕</button>
+        <h3 style="color: var(--neon-red); margin-bottom:15px;">UjiPengetahuan.sys</h3>
+        <ul style="text-align: left; font-size: 14px; background: rgba(218,54,51,0.1); padding: 15px 15px 15px 35px; border-radius: 4px; border: 1px solid var(--neon-red); color: #fff; line-height: 1.6;">
+            <li>Selesaikan 10 blok instruksi algoritma tanpa fail.</li>
+            <li>Batas waktu eksekusi: <b style="color:var(--neon-red)">10 Menit</b>.</li>
+            <li>Kesalahan input / Typo akan berakibat fatal pada skor akhir.</li>
+        </ul>
+        <button class="btn-3d btn-merah" style="width:100%; height:50px; margin-top: 20px;" onclick="beginUji()">Execute_Program()</button>
+      </div>
+    </div>
+
+    <!-- MODAL RULES SPEED CODING -->
+    <div class="modal-bg" id="modal-rules-ngoding">
+      <div class="modal" style="border-color: var(--neon-purple);">
+        <button class="tutup" onclick="closeModal('modal-rules-ngoding')">✕</button>
+        <h3 style="color: var(--neon-purple); margin-bottom:15px;">SpeedCode.sys</h3>
+        <ul style="text-align: left; font-size: 14px; background: rgba(188,140,255,0.1); padding: 15px 15px 15px 35px; border-radius: 4px; border: 1px solid var(--neon-purple); color: #fff; line-height: 1.6;">
+            <li>Ketik ulang blok kode algoritma (±100 kata) secara akurat.</li>
+            <li>Kecepatan (Words Per Minute / WPM) akan direkam sistem.</li>
+            <li>Perhatikan indentasi spasi dan tanda baca sintaks.</li>
+            <li><b style="color:var(--neon-red)">Warning:</b> Akses Copy-Paste dinonaktifkan!</li>
+        </ul>
+        <button class="btn-3d btn-ungu" style="width:100%; height:50px; margin-top: 20px;" onclick="mulaiNgoding()">Execute_Program()</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* =======================================================================
+   DATA KONTEN ALGORITMA DAN PEMROGRAMAN (FASE E) + TYPING QUIZ (ISIAN)
+   ======================================================================= */
+let infoMurid = { nama:null };
+let sysProgress = { modul: false, simulasi: false, evaluasi: false, ketik: false, uji: false, ngoding: false };
+
+// Bendera (Flag) agar modal notifikasi unlock hanya muncul satu kali saat kembali ke menu
+let unlockFlags = { eval: false, ketik: false, uji: false };
+
+// Dummy Clock Update for Dashboard
+setInterval(() => {
+    const d = new Date();
+    const t = d.toLocaleTimeString('en-GB'); // HH:MM:SS
+    const el = document.getElementById('uptime-val');
+    if(el) el.innerText = t;
+}, 1000);
+
+// Logika Menu Pengetahuan
+function bukaPengetahuan() { sfxKlik(); showScreen('scr-pengetahuan'); }
+function tutupPengetahuan() { sfxKlik(); showScreen('scr-menu'); }
+function showDb(id, btn) {
+    sfxKlik();
+    document.querySelectorAll('.db-topic-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.db-content').forEach(c => c.classList.add('hidden'));
+    document.getElementById(id).classList.remove('hidden');
+}
+
+const CONTENT = {
+  materi: [
+    { 
+      judul:"Pemrograman Prosedural", 
+      img:"<img src='asset/img/prosedural.webp' alt='Prosedural'>", 
+      intro:"Pemrograman prosedural adalah paradigma di mana program dieksekusi secara berurutan, baris demi baris, dari atas ke bawah.",
+      isi:"<p>Konsep utama dalam pemrograman prosedural:</p><ul><li><b>Sekuensial:</b> Instruksi dijalankan secara berurutan.</li><li><b>Percabangan (Branching):</b> Menggunakan kondisi (IF/ELSE) untuk memilih jalur kode.</li><li><b>Perulangan (Looping):</b> Mengulang blok kode (FOR/WHILE) selama kondisi terpenuhi.</li></ul>", 
+      kuis:{ tanya:"Apakah kode dieksekusi secara acak dalam pemrograman prosedural?", o:["Ya, acak","Tidak, berurutan"], j:1 } 
+    },
+    { 
+      judul:"Notasi Algoritma", 
+      img:"<img src='asset/img/flowchart.webp' alt='Flowchart'>", 
+      intro:"Algoritma sering divisualisasikan dengan Flowchart (Diagram Alir) sebelum ditulis menjadi kode.",
+      isi:"<p>Simbol dasar Flowchart yang sering digunakan:</p><ul><li><b>Oval (Terminator):</b> Titik Mulai (Start) dan Selesai (End).</li><li><b>Jajargenjang:</b> Input atau Output data.</li><li><b>Persegi (Proses):</b> Operasi perhitungan atau penugasan variabel.</li><li><b>Belah Ketupat (Decision):</b> Percabangan/Keputusan (Ya/Tidak).</li></ul>", 
+      kuis:{ tanya:"Simbol yang digunakan untuk Operasi Perhitungan adalah?", o:["Oval","Persegi"], j:1 } 
+    }
+  ],
+  bermain: [
+    { t:'klik', sub:'Pilih Simbol', ins:'Klik bentuk yang berfungsi sebagai simbol KEPUTUSAN (Decision)!', opsi:[{t:'🔷 BELAH KETUPAT', b:true, msg:'Benar! Belah ketupat adalah Decision.'},{t:'🟦 PERSEGI', b:false, msg:'Salah. Persegi untuk proses.'},{t:'⬭ OVAL', b:false, msg:'Salah. Oval untuk terminator.'},{t:'▱ JAJARGENJANG', b:false, msg:'Salah. Jajargenjang untuk Input/Output.'}] },
+    { t:'jodoh', sub:'Cocokkan Fungsi', ins:'Tarik garis (Klik 2 sisi) untuk mencocokkan bentuk Flowchart!', pairs:[{n:1,teks:'Oval'},{n:2,teks:'Persegi'},{n:3,teks:'Jajargenjang'}], imgs:[{n:1,name:'Mulai / Selesai'},{n:2,name:'Proses Operasi'},{n:3,name:'Input / Output Data'}] },
+    { t:'urut', sub:'Logika Algoritma', ins:'Urutkan Algoritma Login Sistem yang logis!', urut:['Tampilkan form login','User Input Username & Password','Sistem validasi data ke Database','Jika cocok, arahkan ke Dashboard'] }
+  ],
+  latih: [
+    { t:'pg', stimulus:'Sebuah program kasir berjalan menghitung total belanja langkah demi langkah dari atas ke bawah.', soal:'Paradigma pemrograman apa yang diterapkan program tersebut?', opsi:['Pemrograman Berorientasi Objek','Pemrograman Prosedural','Pemrograman Fungsional','Pemrograman Visual'], j:1, msg:'Prosedural mengeksekusi instruksi dari baris atas ke bawah.' },
+    { t:'isian', soal:'Tipe data yang digunakan khusus untuk menyimpan Teks / Kumpulan Karakter disebut tipe data apa?', j:'String', msg:'Benar! String selalu digunakan untuk menyimpan teks (contoh: "Halo Dunia").' },
+    { t:'drag_word', soal:'<span class="blank-slot" data-id="1">___</span> menyimpan nilai yang bisa diubah, sedangkan <span class="blank-slot" data-id="2">___</span> menyimpan nilai tetap yang tidak bisa diubah.', w:['Variabel','Konstanta','Fungsi'], j:['Variabel','Konstanta'], msg:'Tepat! Variabel bersifat dinamis, Konstanta bersifat statis.' },
+    { t:'pg_kompleks', soal:'Pilih yang termasuk dalam struktur kontrol Percabangan (Decision)! (Pilih 2)', opsi:['IF - ELSE','FOR LOOP','SWITCH - CASE','WHILE DO'], j:[0,2], msg:'IF-ELSE dan SWITCH-CASE digunakan untuk menentukan pilihan jalur.' }
+  ],
+  uji: [
+    { t:'pg', soal:'Langkah-langkah sistematis dan logis untuk menyelesaikan suatu masalah disebut...', opsi:['Pemrograman','Algoritma','Flowchart','Sintaks'], j:1 },
+    { t:'isian', soal:'Simbol flowchart yang berbentuk BELAH KETUPAT berfungsi untuk...', j:'Percabangan', msg:'Bisa juga disebut Keputusan atau Decision.' },
+    { t:'drag_word', soal:'Simbol <span class="blank-slot" data-id="1">___</span> digunakan untuk Proses, sedangkan <span class="blank-slot" data-id="2">___</span> digunakan untuk Mulai/Selesai.', w:['Persegi','Oval','Jajargenjang'], j:['Persegi','Oval'] },
+    { t:'urut', soal:'Urutkan algoritma membuat secangkir kopi!', urut:['Siapkan cangkir, kopi, gula','Masukkan kopi & gula ke cangkir','Tuangkan air panas secukupnya','Aduk rata dan sajikan'] },
+    { t:'pg_kompleks', soal:'Manakah di bawah ini yang merupakan tipe data Numerik (Angka)? (Pilih 2):', opsi:['Integer','String','Float','Boolean'], j:[0,2] },
+    { t:'isian', soal:'Kesalahan penulisan aturan kode program (misalnya lupa tanda titik koma) disebut dengan Error apa?', j:'Syntax', msg:'Atau Syntax Error.' },
+    { t:'bs', soal:'Tipe data String digunakan untuk menyimpan angka desimal (seperti 3.14).', j:false },
+    { t:'pg_kompleks', soal:'Pilih yang merupakan jenis struktur perulangan (Looping)! (Pilih 2):', opsi:['FOR','IF','WHILE','SWITCH'], j:[0,2] },
+    { t:'jodoh', soal:'Cocokkan Tipe Data dengan Contoh Nilainya!', pairs:[{n:1,teks:'Integer'},{n:2,teks:'String'},{n:3,teks:'Boolean'}], imgs:[{n:1,name:'2026'},{n:2,name:'"Halo Dunia"'},{n:3,name:'TRUE/FALSE'}] },
+    { t:'pg', soal:'Tipe data yang hanya dapat bernilai Benar (True) atau Salah (False) adalah...', opsi:['String','Integer','Boolean','Float'], j:2 }
+  ]
+};
+
+// ================== AUDIO SYSTEM ==================
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playTone(freq, type, duration) {
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+  const osc = audioCtx.createOscillator(); const gain = audioCtx.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(); osc.stop(audioCtx.currentTime + duration);
+}
+function sfxKlik() { playTone(800, 'square', 0.05); }
+function sfxBouncing() { playTone(600, 'triangle', 0.1); setTimeout(()=>playTone(900, 'triangle', 0.1), 100); }
+function sfxBenar() { playTone(1200, 'sine', 0.1); setTimeout(()=>playTone(1600, 'sine', 0.15), 100); }
+function sfxSalah() { playTone(300, 'sawtooth', 0.2); }
+function sfxSukses() { [440, 554, 659, 880].forEach((f, i) => setTimeout(() => playTone(f, 'square', 0.3), i * 150)); }
+
+const bgmUtama = new Audio('asset/audio/bgm_utama.mp3'); bgmUtama.loop = true; bgmUtama.volume = 0.4;
+const bgmBoss = new Audio('asset/audio/bgm_boss.mp3'); bgmBoss.loop = true; bgmBoss.volume = 0.5;
+let bgmStarted = false;
+
+window.addEventListener('click', () => {
+    if(!bgmStarted) { bgmUtama.play().catch(e => console.log("Menunggu interaksi:", e)); bgmStarted = true; }
+}, { once: true });
+
+
+// ================== FUNGSI UMUM ==================
+function resizeStage(){
+  const stage = document.getElementById('stage');
+  const w = window.innerWidth, h = window.innerHeight;
+  const scale = Math.min(w/1280, h/720);
+  stage.style.transform = `scale(${scale})`;
+  stage.style.left = `${(w - 1280*scale)/2}px`;
+  stage.style.top  = `${(h - 720*scale)/2}px`;
+  setTimeout(redrawLines, 100);
+}
+window.addEventListener('resize', resizeStage); resizeStage();
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goJudul(){ sfxBouncing(); showScreen('scr-judul'); }
+function goMenu(){ 
+  sfxBouncing(); showScreen('scr-menu'); updateMenuLocks(); 
+  if(!bgmBoss.paused) bgmBoss.pause();
+  if(bgmStarted && bgmUtama.paused) bgmUtama.play().catch(e=>console.log(e));
+}
+function openModal(id){ sfxKlik(); document.getElementById(id).classList.add('show'); }
+function closeModal(id){ sfxKlik(); document.getElementById(id).classList.remove('show'); }
+function setProgress(fillId, labelId, cur, total){ document.getElementById(fillId).style.width=(cur/total*100)+'%'; document.getElementById(labelId).textContent=`${cur}/${total}`; }
+function showFb(id,kind,msg){ const fb=document.getElementById(id); if(fb){ fb.className='feedback show '+kind; fb.innerHTML=msg; } }
+function shuffle(a){ let b=[...a]; for(let i=b.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; } return b; }
+function getShuffledIndices(len) { let arr = Array.from({length: len}, (_, i) => i); let attempts = 0, res; do { res = shuffle(arr); attempts++; } while(res.join('') === arr.join('') && attempts < 10 && len > 1); return res; }
+
+// ================== SYSTEM TOAST (POPUP TENGAH DINAMIS) ==================
+let sysToastTimer;
+function showSystemToast(msg, type) {
+    const toast = document.getElementById('sys-toast');
+    toast.innerHTML = msg;
+    // Terapkan base class 'sys-toast', 'show', dan tipe warna ('error' / 'success')
+    toast.className = `sys-toast show ${type}`; 
+    
+    clearTimeout(sysToastTimer);
+    sysToastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+    }, 3500); 
+}
+
+// ================== FUNGSI PEMICU MODAL UNLOCK ==================
+function triggerUnlockModal(moduleName) {
+    setTimeout(() => {
+        sfxSukses();
+        document.getElementById('congrats-msg').innerText = `! CRITICAL: ${moduleName} UNLOCKED !`;
+        openModal('modal-congrats');
+    }, 500);
+}
+
+// ================== EFEK HACKING LOADING ==================
+const hackingLines = [
+    "[OK] Boot sequence initiated...",
+    "[OK] Connecting to local host via port 443...",
+    "[WARN] Firewall detected. Bypassing protocol...",
+    "[OK] Firewall bypassed successfully.",
+    "[OK] Routing via proxy 192.168.1.104...",
+    "[OK] Decrypting user hashes (SHA-256)...",
+    "[WARN] Brute-forcing algorithm...",
+    "[OK] Password match found.",
+    "[OK] Accessing root directory /bin/modules...",
+    "[OK] Extracting configuration files...",
+    "[OK] Loading Algoritma.sys...",
+    "[WARN] Memory allocation high. Optimizing...",
+    "[OK] Overriding security protocols...",
+    "[OK] Injecting payload into memory...",
+    "[OK] Connection established. Welcome."
+];
+
+function mulaiHacking(){
+  sfxKlik(); const nm = document.getElementById('in-nama').value.trim();
+  if(!nm){ alert("Username diperlukan!"); return; }
+  infoMurid.nama = nm;
+  document.getElementById('welcome-msg').textContent = `USER: ${nm}`;
+  closeModal('modal-login'); 
+  
+  const loader = document.getElementById('loading-screen');
+  loader.style.opacity = '1'; loader.style.visibility = 'visible';
+  
+  const textContainer = document.getElementById('hack-text');
+  textContainer.innerHTML = '';
+  
+  let p = 0; let lineIdx = 0;
+  let textEl = document.getElementById('loading-text'); 
+  let fillEl = document.getElementById('load-fill');
+  
+  let interval = setInterval(() => {
+      p += Math.floor(Math.random() * 3) + 1; 
+      if(p > 100) p = 100;
+      fillEl.style.width = p + '%'; 
+      textEl.textContent = `SYSTEM OVERRIDE... ${p}%`;
+      
+      if (Math.random() > 0.6 && lineIdx < hackingLines.length) {
+          const pEl = document.createElement('p');
+          pEl.className = 'hack-line';
+          if(hackingLines[lineIdx].includes('[WARN]')) pEl.classList.add('warn');
+          pEl.textContent = `> ${hackingLines[lineIdx]}`;
+          textContainer.appendChild(pEl);
+          lineIdx++;
+          textContainer.scrollTop = textContainer.scrollHeight;
+      }
+      playTone(1500 + Math.random()*500, 'square', 0.02);
+
+      if(p === 100){
+          clearInterval(interval);
+          const pEl = document.createElement('p');
+          pEl.className = 'hack-line'; pEl.textContent = `> ACCESS GRANTED.`;
+          textContainer.appendChild(pEl);
+          textContainer.scrollTop = textContainer.scrollHeight;
+          setTimeout(() => { loader.style.opacity = '0'; setTimeout(()=> loader.style.visibility = 'hidden', 300); goMenu(); }, 1000);
+      }
+  }, 200); 
+}
+
+// ================== LOGIKA PEMBUKAAN MENU (BERANTAI) ==================
+function updateMenuLocks() {
+    const simCard = document.getElementById('card-simulasi');
+    const evCard = document.getElementById('card-evaluasi');
+    const ketikCard = document.getElementById('card-ketik');
+    const ujiCard = document.getElementById('card-uji');
+    const ngodingCard = document.getElementById('card-ngoding');
+    
+    if (sysProgress.modul) { 
+        simCard.classList.remove('locked'); 
+        document.getElementById('badge-modul').style.display='inline-block'; 
+    }
+    
+    if (sysProgress.simulasi) { 
+        evCard.classList.remove('locked'); 
+        document.getElementById('badge-simulasi').style.display='inline-block'; 
+    }
+    
+    if (sysProgress.evaluasi) {
+        document.getElementById('badge-evaluasi').style.display='inline-block';
+        if (!unlockFlags.eval) { 
+            triggerUnlockModal('LATIHAN MENGETIK'); 
+            unlockFlags.eval = true; 
+        }
+        ketikCard.classList.remove('locked');
+    }
+    
+    if (sysProgress.ketik) {
+        document.getElementById('badge-ketik').style.display='inline-block';
+        if (!unlockFlags.ketik) { 
+            triggerUnlockModal('UJI PENGETAHUAN'); 
+            unlockFlags.ketik = true; 
+        }
+        ujiCard.classList.remove('locked');
+    }
+    
+    if (sysProgress.uji) {
+        document.getElementById('badge-uji').style.display='inline-block';
+        if (!unlockFlags.uji) { 
+            triggerUnlockModal('SPEED CODING'); 
+            unlockFlags.uji = true; 
+        }
+        ngodingCard.classList.remove('locked');
+    }
+
+    if (sysProgress.ngoding) {
+        document.getElementById('badge-ngoding').style.display='inline-block';
+    }
+}
+
+// ================== LOGIKA MATERI ==================
+const belajar = { step:0 };
+function startBelajar(){ sfxBouncing(); showScreen('scr-belajar'); renderBelajar(); }
+function renderBelajar(){
+  const dataset = CONTENT.materi; setProgress('belajar-pfill','belajar-plabel', belajar.step+1, dataset.length);
+  const m = dataset[belajar.step];
+  document.getElementById('belajar-sub').textContent = m.judul.replace(/\s+/g, '_');
+  document.getElementById('belajar-next').innerHTML = belajar.step===dataset.length-1 ? 'COMPILE()' : 'NEXT →';
+  
+  let kuisHTML = m.kuis ? `<div class="belajar-kuis"><p class="bk-tanya">> Check_Syntax: ${m.kuis.tanya}</p>
+      <button class="btn-3d" style="padding:10px 15px; font-size:12px" onclick="cekKuisMini(this, ${m.kuis.j===0})">${m.kuis.o[0]}</button>
+      <button class="btn-3d" style="padding:10px 15px; font-size:12px; margin-left:10px" onclick="cekKuisMini(this, ${m.kuis.j===1})">${m.kuis.o[1]}</button>
+    </div>` : '';
+
+  document.getElementById('belajar-content').innerHTML = `
+  <div class="belajar-frame">
+    <div class="belajar-img-sisi">${m.img}</div>
+    <div class="belajar-teks-sisi">
+      <h2>${m.judul}</h2>
+      <div class="belajar-intro">${m.intro}</div>
+      <div class="belajar-isi">${m.isi}</div>
+      ${kuisHTML}
+    </div>
+  </div>`;
+}
+function cekKuisMini(btn, isBenar){
+  if(isBenar) sfxBenar(); else sfxSalah();
+  btn.parentNode.querySelectorAll('button').forEach(b=>b.style.pointerEvents='none');
+  if(isBenar){ btn.classList.add('btn-hijau'); btn.innerHTML += ' ✓'; } else { btn.classList.add('btn-merah'); btn.innerHTML += ' ✕'; }
+}
+function belajarNext(){ sfxBouncing(); if(belajar.step < CONTENT.materi.length-1){ belajar.step++; renderBelajar(); } else { sysProgress.modul = true; goMenu(); } }
+function belajarPrev(){ sfxBouncing(); if(belajar.step > 0){ belajar.step--; renderBelajar(); } else goMenu(); }
+
+// ================== GAMELOGIC: CORE ==================
+let skorBermain=0, main={step:0, state:[]};
+function startBermain(){ 
+    sfxBouncing();
+    if (!main.state.length) {
+        main.step=0; skorBermain=0; document.getElementById('skor-bermain-angka').textContent=0; 
+        main.state = CONTENT.bermain.map(g => {
+            if (g.t === 'klik') return { clicked: [], c: 0, order: getShuffledIndices(g.opsi.length) };
+            if (g.t === 'jodoh') return { matched: [], imgOrder: getShuffledIndices(g.imgs.length), c: 0 };
+            if (g.t === 'urut') return { order: getShuffledIndices(g.urut.length), done: false };
+            return {};
+        });
+    }
+    showScreen('scr-bermain'); 
+    if (sysProgress.simulasi && main.step === CONTENT.bermain.length) renderSkorAkhir('bermain'); else renderBermain(); 
+}
+function bermainNext(){ sfxBouncing(); if(main.step < CONTENT.bermain.length-1){ main.step++; renderBermain(); } else { sysProgress.simulasi = true; main.step++; renderSkorAkhir('bermain'); } }
+function bermainPrev(){ sfxBouncing(); if(main.step > 0){ main.step--; renderBermain(); } else goMenu(); }
+
+function renderBermain(){
+  const g = CONTENT.bermain[main.step]; setProgress('bermain-pfill','bermain-plabel', main.step+1, CONTENT.bermain.length);
+  document.getElementById('bermain-sub').textContent = g.sub.replace(/\s+/g, '_'); document.getElementById('bermain-next').disabled = true; 
+  if(g.t==='klik') drawKlik(g, main, 'bermain');
+  else if(g.t==='jodoh') drawJodoh(g, main, 'bermain');
+  else if(g.t==='urut') drawUrut(g, main, 'bermain');
+}
+
+function drawKlik(g, obj, ctx){
+  const st = obj.state[obj.step]; let html='';
+  st.order.forEach(idx => {
+      const o = g.opsi[idx]; const isClicked = st.clicked.includes(idx);
+      const bgClass = isClicked ? (o.b ? 'btn-hijau' : 'btn-merah') : '';
+      const pe = isClicked ? 'pointer-events:none;' : '';
+      html+=`<button class="btn-3d ${bgClass}" style="padding:20px; font-size:14px; ${pe}" onclick="handleKlik(${idx}, ${o.b}, '${o.msg}', '${ctx}')">${o.t}</button>`;
+  });
+  document.getElementById(`${ctx}-content`).innerHTML=`<div class="center-col"><div class="akt-instruksi">${g.ins}</div><div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">${html}</div><div class="feedback" id="${ctx}-fb"></div></div>`;
+  if(st.c === g.opsi.filter(o=>o.b).length) { document.getElementById(`${ctx}-next`).disabled=false; showFb(`${ctx}-fb`,'ok', "> Task Compiled Successfully!"); }
+}
+function handleKlik(idx, isBenar, msg, ctx){
+  const obj = ctx === 'bermain' ? main : uji; const st = obj.state[obj.step]; const g = CONTENT[ctx==='bermain'?'bermain':'uji'][obj.step];
+  st.clicked.push(idx);
+  if(isBenar){
+    sfxBenar(); st.c++; if(ctx==='bermain') skorBermain+=20;
+    showFb(`${ctx}-fb`,'ok',`> [TRUE] ${msg}`);
+    if(st.c === g.opsi.filter(o=>o.b).length) document.getElementById(`${ctx}-next`).disabled=false;
+  } else {
+    sfxSalah(); if(ctx==='bermain') skorBermain-=5;
+    showFb(`${ctx}-fb`,'no',`> [FALSE] ${msg}`);
+  }
+  if(ctx==='bermain') document.getElementById('skor-bermain-angka').textContent=skorBermain;
+  if(ctx==='bermain') drawKlik(g, obj, ctx);
+}
+
+function drawJodoh(g, obj, ctx){
+  const st = obj.state[obj.step]; let kHTML='', rHTML='';
+  g.pairs.forEach(p => {
+    let isMatched = ctx==='uji' ? st.matched.some(m=>m.k===p.n) : st.matched.includes(p.n);
+    const cls = isMatched ? (ctx==='uji'?'pair-item locked-netral':'pair-item locked') : 'pair-item';
+    kHTML+=`<div class="${cls}" data-side="k" data-n="${p.n}" onclick="handleJodoh(this, '${ctx}')">${p.teks}</div>`;
+  });
+  st.imgOrder.forEach(idx => {
+    const p = g.imgs[idx];
+    let isMatched = ctx==='uji' ? st.matched.some(m=>m.r===p.n) : st.matched.includes(p.n);
+    const cls = isMatched ? (ctx==='uji'?'pair-item locked-netral':'pair-item locked') : 'pair-item';
+    rHTML+=`<div class="${cls}" data-side="r" data-n="${p.n}" onclick="handleJodoh(this, '${ctx}')">${p.name}</div>`;
+  });
+  document.getElementById(`${ctx}-content`).innerHTML=`<div class="center-col"><div class="akt-instruksi">${g.ins || g.soal}</div><div class="jodoh-wrap" id="jw-${ctx}"><div class="jodoh-kol">${kHTML}</div><div class="jodoh-kol">${rHTML}</div></div><div class="feedback" id="${ctx}-fb"></div></div>`;
+  setTimeout(redrawLines, 50);
+  if(ctx==='bermain' && st.c === g.pairs.length) { document.getElementById(`${ctx}-next`).disabled=false; showFb(`${ctx}-fb`,'ok', "> Data mapping complete!"); }
+}
+
+let selJodohTemp = null; 
+function handleJodoh(el, ctx){
+  const obj = ctx === 'bermain' ? main : uji; const st = obj.state[obj.step]; const g = CONTENT[ctx==='bermain'?'bermain':'uji'][obj.step];
+  if(el.classList.contains('locked') || el.classList.contains('locked-netral')) return;
+  if(el.dataset.side==='k'){ sfxKlik(); document.querySelectorAll(`#jw-${ctx} .pair-item[data-side="k"]`).forEach(x=>x.classList.remove('sel')); el.classList.add('sel'); selJodohTemp = el; return; }
+  if(!selJodohTemp) return;
+  
+  const nKiri = parseInt(selJodohTemp.dataset.n), nKanan = parseInt(el.dataset.n);
+  if(ctx === 'uji') { sfxKlik(); st.matched.push({k: nKiri, r: nKanan}); selJodohTemp = null; document.getElementById('uji-next').disabled=false; drawJodoh(g, obj, ctx); return; }
+
+  if(nKiri === nKanan){
+    sfxBenar(); skorBermain+=15; st.matched.push(nKiri); st.c++; selJodohTemp = null; showFb(`${ctx}-fb`,'ok', "> Connection established!");
+  } else {
+    sfxSalah(); skorBermain-=5; el.classList.add('salah'); setTimeout(()=>el.classList.remove('salah'),300); showFb(`${ctx}-fb`,'no', "> Connection failed!");
+  }
+  document.getElementById('skor-bermain-angka').textContent=skorBermain; drawJodoh(g, obj, ctx);
+}
+
+function drawUrut(g, obj, ctx){
+  const st = obj.state[obj.step]; let items='';
+  st.order.forEach((idx, i)=>{
+    items+=`<div class="urut-row">
+      <div style="display:flex; align-items:center; flex:1; line-height: 1.4;">
+        <span style="color:var(--neon-cyan); margin-right:15px; font-weight:bold;">[${i}]</span> 
+        <span>${g.urut[idx]}</span>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" style="width:30px;height:30px;" onclick="moveUrut(${i},-1,'${ctx}')" ${i===0?'disabled':''}>▲</button>
+        <button class="icon-btn" style="width:30px;height:30px;" onclick="moveUrut(${i},1,'${ctx}')" ${i===st.order.length-1?'disabled':''}>▼</button>
+      </div>
+    </div>`;
+  });
+  let btnCheck = ctx === 'bermain' ? `<button class="btn-3d btn-hijau" style="padding:12px; width:100%; margin-top:5px;" onclick="checkUrut('${ctx}')">VERIFY_ORDER</button>` : '';
+  if(ctx === 'uji') document.getElementById('uji-next').disabled=false; 
+  document.getElementById(`${ctx}-content`).innerHTML=`<div class="center-col" style="justify-content:flex-start; overflow-y:auto; padding-top:5px;"><div class="akt-instruksi">${g.ins || g.soal}</div><div style="width:100%">${items}</div>${btnCheck}<div class="feedback" id="${ctx}-fb"></div></div>`;
+  if(st.done && ctx === 'bermain') { document.getElementById(`${ctx}-next`).disabled=false; showFb(`${ctx}-fb`,'ok', "> Logic flow verified!"); }
+}
+function moveUrut(i,d, ctx){ sfxKlik(); const obj = ctx === 'bermain' ? main : uji; const st = obj.state[obj.step]; const j=i+d; if(j>=0 && j<st.order.length){ [st.order[i], st.order[j]] = [st.order[j], st.order[i]]; drawUrut(CONTENT[ctx==='bermain'?'bermain':'uji'][obj.step], obj, ctx); } }
+function checkUrut(ctx){
+  const st = main.state[main.step]; const isCorrect = st.order.every((val, index) => val === index); 
+  if(isCorrect){ sfxBenar(); if(!st.done) skorBermain+=20; st.done = true; showFb(`${ctx}-fb`,'ok', "> Algorithm executed successfully!"); document.getElementById('bermain-next').disabled=false; } 
+  else { sfxSalah(); if(!st.done) skorBermain-=5; showFb(`${ctx}-fb`,'no', "> Syntax Error: Incorrect logic sequence."); }
+  document.getElementById('skor-bermain-angka').textContent=skorBermain;
+}
+
+// ================== LOGIKA LATIH (EVALUASI) ==================
+let latih={ step:0, skor:0, state:[] };
+function startBerlatih(){ 
+  sfxBouncing();
+  if(!latih.state.length){
+      latih={step:0, skor:0, state:[]}; 
+      CONTENT.latih.forEach((q,i)=>latih.state[i]={done:false, attempted:false, temp:[], dragSlots:{}, ans: (q.t==='isian' ? '' : null)}); 
+  }
+  showScreen('scr-berlatih'); 
+  if (sysProgress.evaluasi && latih.step === CONTENT.latih.length) renderSkorAkhir('berlatih'); else renderBerlatih(); 
+}
+function berlatihNext(){ sfxBouncing(); if(latih.step < CONTENT.latih.length - 1){ latih.step++; renderBerlatih(); } else { latih.step++; sysProgress.evaluasi = true; renderSkorAkhir('berlatih'); } }
+function berlatihPrev(){ sfxBouncing(); if(latih.step > 0){ latih.step--; renderBerlatih(); } else goMenu(); }
+
+function renderBerlatih(){
+  const q = CONTENT.latih[latih.step]; const c = document.getElementById('berlatih-content');
+  setProgress('berlatih-pfill','berlatih-plabel', latih.step+1, CONTENT.latih.length);
+  document.getElementById('berlatih-next').disabled = !latih.state[latih.step].done;
+  if(q.t==='pg') r_PG(c,q,latih,'berlatih');
+  else if(q.t==='bs') r_BS(c,q,latih,'berlatih');
+  else if(q.t==='pg_kompleks') r_PG_Komp(c,q,latih,'berlatih');
+  else if(q.t==='drag_word') r_Drag(c,q,latih,'berlatih');
+  else if(q.t==='isian') r_Isian(c,q,latih,'berlatih');
+  restoreFeedback(q, latih, 'bl-fb');
+}
+function restoreFeedback(q, obj, fbId) {
+  const st = obj.state[obj.step];
+  if(st.done){ setTimeout(()=> { showFb(fbId,'ok',`> <b>SUCCESS</b><br><span>${q.msg}</span>`); lockLatih(); }, 50); } 
+  else if (st.attempted) { 
+      let errMsg = `> <b>ERROR</b>: Retry execution.`;
+      if(q.t==='isian') errMsg = `> <b>TYPO / ERROR</b><br><span>Expected String: </span><b style="color:var(--neon-red); font-family:var(--font-code); font-size:14px;">${q.j.toUpperCase()}</b>`;
+      setTimeout(()=> { showFb(fbId,'no',errMsg); }, 50); 
+  } 
+}
+function lockLatih(){ document.querySelectorAll('#scr-berlatih .opsi, #scr-berlatih .btn-3d, #scr-berlatih .word-btn, #scr-berlatih .input-form').forEach(el=>{if(!el.classList.contains('nav-btn'))el.style.pointerEvents='none';}); }
+function evLatih(benar){
+  const q = CONTENT.latih[latih.step]; const st = latih.state[latih.step];
+  if(benar){ 
+      sfxBenar(); st.done=true; if(!st.attempted) latih.skor++; 
+      showFb('bl-fb','ok',`> <b>SUCCESS</b><br><span>${q.msg}</span>`); 
+      document.getElementById('berlatih-next').disabled=false; lockLatih(); 
+  } else { 
+      sfxSalah(); st.attempted=true; 
+      showFb('bl-fb','no',`> <b>ERROR</b>: Retry execution.`); 
+  }
+}
+
+function r_Isian(c, q, obj, ctx){
+  const st = obj.state[obj.step]; let val = st.ans || ''; let dis = (ctx==='berlatih' && st.done) ? 'disabled' : '';
+  let inputHTML = `<input type="text" id="isian-in" class="input-form" style="text-align:center; text-transform:uppercase;" value="${val}" ${dis} oninput="${ctx==='uji'?'u_SetIsian(this.value)':''}" onkeypress="if(event.key==='Enter') { ${ctx==='berlatih'?"cekIsian('berlatih')":"document.getElementById('isian-in').blur()"} }" placeholder="String input...">`;
+  let btnHTML = ctx==='berlatih' ? `<button class="btn-3d btn-hijau" style="margin-top:20px; padding:12px; width:100%;" onclick="cekIsian('${ctx}')" ${dis}>SUBMIT_STRING()</button>` : '';
+  c.innerHTML = `<div class="center-col" style="max-width: 600px; margin: 0 auto; width:100%;"><div class="akt-instruksi">TYPING_QUIZ</div><div class="soal-teks" style="text-align:center; margin-bottom:25px;">${q.soal}</div>${inputHTML}${btnHTML}<div class="feedback" id="${ctx==='berlatih'?'bl-fb':'uj-fb'}"></div></div>`;
+  if(ctx==='uji' && val.trim()!=='') document.getElementById('uji-next').disabled = false;
+  if(ctx==='uji') { document.getElementById('isian-in').addEventListener('blur', function() { u_SetIsian(this.value); }); }
+}
+function cekIsian(ctx){
+  if(ctx === 'berlatih'){
+      const st = latih.state[latih.step]; if(st.done) return;
+      const q = CONTENT.latih[latih.step]; const ans = document.getElementById('isian-in').value.trim().toLowerCase();
+      if(ans === q.j.toLowerCase()){
+          sfxBenar(); st.done=true; if(!st.attempted) latih.skor++; st.ans = document.getElementById('isian-in').value;
+          showFb('bl-fb','ok',`> <b>SUCCESS</b><br><span>${q.msg}</span>`);
+          document.getElementById('berlatih-next').disabled = false; document.getElementById('isian-in').disabled = true;
+      } else {
+          sfxSalah(); st.attempted=true;
+          showFb('bl-fb','no',`> <b>TYPO / ERROR</b><br><span>Expected String: </span><b style="color:var(--neon-red); font-family:var(--font-code); font-size:14px;">${q.j.toUpperCase()}</b>`);
+      }
+  }
+}
+function u_SetIsian(val) { uji.state[uji.step].ans = val; if(val.trim()!=='') document.getElementById('uji-next').disabled = false; else document.getElementById('uji-next').disabled = true; }
+
+function l_SetPG(idx) { latih.state[latih.step].ans = idx; evLatih(idx === CONTENT.latih[latih.step].j); renderBerlatih(); }
+
+function r_PG(c,q,obj,ctx){
+  const st = obj.state[obj.step]; let opsi=''; 
+  q.opsi.forEach((o,i)=>{
+      let cls = '';
+      if(ctx === 'uji' && st.ans === i) cls = 'terpilih-netral';
+      if(ctx === 'berlatih') { if(st.done && i === q.j) cls = 'benar'; else if(st.attempted && st.ans === i) cls = 'salah'; }
+      opsi+=`<div class="opsi ${cls}" onclick="if(${ctx==='berlatih' && st.done})return; ${ctx==='uji'?`u_SetPG(${i})`:`l_SetPG(${i})`}"><span class="bul">${String.fromCharCode(65+i)}</span>${o}</div>`;
+  });
+  const stim = q.stimulus ? `<div style="background:rgba(88,166,255,0.05); padding:12px; border-radius:4px; border:1px solid #30363d; margin-bottom:15px; font-size:14px; font-style:italic;">${q.stimulus}</div>` : '';
+  c.innerHTML=`<div class="soal-split"><div class="soal-kiri"><div class="soal-label">var type = "MULTIPLE_CHOICE"</div>${stim}<div class="soal-teks">${q.soal}</div></div><div class="opsi-kanan">${opsi}<div class="feedback" id="${ctx==='berlatih'?'bl-fb':'uj-fb'}"></div></div></div>`;
+  if(ctx==='uji' && st.ans !== null) document.getElementById('uji-next').disabled=false;
+}
+
+function r_BS(c,q,obj,ctx){
+  const st = obj.state[obj.step];
+  let classT = ''; let classF = '';
+  if (ctx === 'berlatih') {
+      if (st.ans === true) { classT = (st.done && q.j === true) ? 'btn-hijau' : 'btn-merah'; }
+      if (st.ans === false) { classF = (st.done && q.j === false) ? 'btn-hijau' : 'btn-merah'; }
+  } else if (ctx === 'uji') {
+      if (st.ans === true) { classT = 'btn-hijau'; } if (st.ans === false) { classF = 'btn-hijau'; }
+  }
+  let clickT = ctx==='uji' ? `u_SetBS(true)` : `if(!latih.state[latih.step].done){latih.state[latih.step].ans=true;evLatih(${true===q.j});renderBerlatih();}`;
+  let clickF = ctx==='uji' ? `u_SetBS(false)` : `if(!latih.state[latih.step].done){latih.state[latih.step].ans=false;evLatih(${false===q.j});renderBerlatih();}`;
+  
+  c.innerHTML=`<div class="center-col"><div class="akt-instruksi">BOOLEAN_TEST</div><div style="font-size:18px; font-weight:700; text-align:center; margin-bottom: 30px; padding: 0 15px; font-family:var(--font-code);">"${q.soal}"</div><div style="display:flex; gap:20px;"><button class="btn-3d ${classT}" style="flex:1; height:60px; font-size:18px;" onclick="${clickT}">TRUE</button><button class="btn-3d ${classF}" style="flex:1; height:60px; font-size:18px;" onclick="${clickF}">FALSE</button></div><div class="feedback" id="${ctx==='berlatih'?'bl-fb':'uj-fb'}"></div></div>`;
+  if(ctx==='uji' && st.ans!==null) document.getElementById('uji-next').disabled=false;
+}
+
+function toggleKomp(i, ctx){
+  sfxKlik(); const st = (ctx === 'berlatih' ? latih : uji).state[(ctx === 'berlatih' ? latih : uji).step];
+  if(ctx === 'berlatih' && st.done) return;
+  const idx = st.temp.indexOf(i); if(idx > -1) st.temp.splice(idx,1); else st.temp.push(i);
+  if(ctx === 'uji') { document.getElementById('uji-next').disabled=false; renderUji(); } else renderBerlatih();
+}
+function cekKomp(){ const q = CONTENT.latih[latih.step]; const st = latih.state[latih.step]; evLatih(st.temp.length === q.j.length && st.temp.every(v => q.j.includes(v))); renderBerlatih(); }
+function r_PG_Komp(c,q,obj,ctx){
+  const st = obj.state[obj.step]; let opsi='';
+  q.opsi.forEach((o,i)=>{
+      let cls = st.temp.includes(i) ? 'terpilih-netral' : '';
+      if(ctx==='berlatih' && st.done && q.j.includes(i)) cls = 'benar';
+      opsi+=`<div class="opsi ${cls}" onclick="toggleKomp(${i}, '${ctx}')"><span class="bul">${st.temp.includes(i)?'✓':'-'}</span>${o}</div>`;
+  });
+  let btnCheck = ctx === 'berlatih' ? `<button class="btn-3d btn-hijau" style="padding:12px; margin-top:15px;" onclick="cekKomp()">COMPILE_ANSWER()</button>` : '';
+  c.innerHTML=`<div class="soal-split"><div class="soal-kiri"><div class="soal-label">var type = "CHECKBOX_ARRAY"</div><div class="soal-teks">${q.soal}</div></div><div class="opsi-kanan">${opsi}${btnCheck}<div class="feedback" id="${ctx==='berlatih'?'bl-fb':'uj-fb'}"></div></div></div>`;
+  if(ctx==='uji' && st.temp.length>0) document.getElementById('uji-next').disabled=false;
+}
+
+function tapWord(btn, w, ctx){
+  sfxKlik(); const st = (ctx === 'berlatih' ? latih : uji).state[(ctx === 'berlatih' ? latih : uji).step];
+  if(ctx === 'berlatih' && st.done) return;
+  const blanks = Array.from(document.querySelectorAll('#k-drag .blank-slot'));
+  const tIdx = blanks.findIndex(b => !b.classList.contains('terisi'));
+  if(tIdx !== -1){ st.dragSlots[tIdx] = parseInt(btn.id.split('-')[1]); ctx === 'berlatih' ? renderBerlatih() : renderUji(); }
+}
+function cekDrag(){ const q = CONTENT.latih[latih.step]; const ans = Array.from(document.querySelectorAll('#k-drag .blank-slot')).map(b=>b.textContent.trim()); evLatih(ans.join('') === q.j.join('')); renderBerlatih(); }
+function r_Drag(c,q,obj,ctx){
+  const st = obj.state[obj.step]; let words=''; 
+  q.w.forEach((w,i)=>{
+      const isUsed = Object.values(st.dragSlots).includes(i);
+      words+=`<button class="btn-3d" id="wb-${i}" style="font-size:14px; padding:10px 20px; ${isUsed?'opacity:0.2;pointer-events:none;':''}" onclick="tapWord(this, '${w}', '${ctx}')">${w}</button>`;
+  });
+  let btnCheck = ctx === 'berlatih' ? `<button class="btn-3d btn-hijau" style="padding:12px; margin-top:20px;" onclick="cekDrag()">COMPILE_ANSWER()</button>` : '';
+  c.innerHTML=`<div class="center-col"><div style="background:#090c10; padding:25px; border-radius:4px; border:1px solid #30363d; font-size:18px; line-height:2; text-align:center;" id="k-drag">${q.soal}</div><div style="display:flex; gap:15px; margin-top:30px; justify-content:center;">${words}</div>${btnCheck}<div class="feedback" id="${ctx==='berlatih'?'bl-fb':'uj-fb'}"></div></div>`;
+  
+  setTimeout(()=> {
+      const blanks = document.querySelectorAll('#k-drag .blank-slot');
+      for(let sIdx in st.dragSlots) { if(blanks[sIdx]) { blanks[sIdx].textContent = q.w[st.dragSlots[sIdx]]; blanks[sIdx].classList.add('terisi'); } }
+      blanks.forEach((b, idx)=>b.addEventListener('click',function(){ 
+          if((ctx === 'berlatih' && st.done) || !this.classList.contains('terisi')) return; 
+          sfxKlik(); delete st.dragSlots[idx]; ctx === 'berlatih' ? renderBerlatih() : renderUji();
+      }));
+      if(ctx === 'uji' && Object.keys(st.dragSlots).length > 0) document.getElementById('uji-next').disabled=false;
+  }, 50);
+}
+
+// ================== LOGIKA BOSS LEVEL 1 (UJI PENGETAHUAN) ==================
+let uji={ step:0, state:[] }, ujiTimer = null, ujiTimeLeft = 600; 
+
+function beginUji() {
+    sfxBouncing(); closeModal('modal-rules-uji');
+    bgmUtama.pause(); bgmBoss.currentTime = 0; bgmBoss.play().catch(e => console.log(e));
+
+    if(!uji.state.length){
+        uji = {step:0, state:[]}; 
+        CONTENT.uji.forEach((q,i) => {
+            if(q.t==='pg' || q.t==='bs') uji.state[i]={ans:null};
+            if(q.t==='pg_kompleks') uji.state[i]={temp:[]};
+            if(q.t==='drag_word') uji.state[i]={dragSlots:{}};
+            if(q.t==='urut') uji.state[i]={order: getShuffledIndices(q.urut.length)};
+            if(q.t==='jodoh') uji.state[i]={matched:[], imgOrder: getShuffledIndices(q.imgs.length)};
+            if(q.t==='isian') uji.state[i]={ans:''}; 
+        });
+        ujiTimeLeft = 600; clearInterval(ujiTimer);
+        ujiTimer = setInterval(() => {
+            ujiTimeLeft--; let m = Math.floor(ujiTimeLeft/60); let s = ujiTimeLeft%60;
+            document.getElementById('uji-timer-angka').textContent = `${m<10?'0':''}${m}:${s<10?'0':''}${s}`;
+            if(ujiTimeLeft <= 0) forceSubmitUji();
+        }, 1000);
+    }
+    showScreen('scr-uji');
+    if (sysProgress.uji && uji.step === CONTENT.uji.length) renderSkorAkhir('uji'); else renderUji();
+}
+function ujiNext(){ sfxBouncing(); if(uji.step < CONTENT.uji.length - 1){ uji.step++; renderUji(); } else { forceSubmitUji(); } }
+function ujiPrev(){ sfxBouncing(); if(uji.step > 0){ uji.step--; renderUji(); } else goMenu(); }
+
+function renderUji(){
+  const q = CONTENT.uji[uji.step]; const c = document.getElementById('uji-content');
+  setProgress('uji-pfill','uji-plabel', uji.step+1, CONTENT.uji.length);
+  document.getElementById('uji-next').disabled = true; 
+  document.getElementById('uji-next').innerHTML = uji.step===CONTENT.uji.length-1 ? 'FINISH' : 'NEXT →';
+  
+  if(q.t==='pg') r_PG(c,q,uji,'uji');
+  else if(q.t==='bs') r_BS(c,q,uji,'uji');
+  else if(q.t==='pg_kompleks') r_PG_Komp(c,q,uji,'uji');
+  else if(q.t==='drag_word') r_Drag(c,q,uji,'uji');
+  else if(q.t==='urut') drawUrut(q,uji,'uji');
+  else if(q.t==='jodoh') drawJodoh(q,uji,'uji');
+  else if(q.t==='isian') r_Isian(c,q,uji,'uji');
+  
+  const st = uji.state[uji.step];
+  if((q.t==='pg' && st.ans!==null) || (q.t==='bs' && st.ans!==null) || (q.t==='pg_kompleks' && st.temp.length>0) || (q.t==='drag_word' && Object.keys(st.dragSlots).length>0) || (q.t==='jodoh' && st.matched.length>0) || q.t==='urut' || (q.t==='isian' && st.ans.trim()!=='')) { document.getElementById('uji-next').disabled = false; }
+}
+function u_SetPG(idx) { sfxKlik(); uji.state[uji.step].ans = idx; renderUji(); }
+function u_SetBS(val) { sfxKlik(); uji.state[uji.step].ans = val; renderUji(); }
+
+function forceSubmitUji() {
+    sfxSukses(); clearInterval(ujiTimer); let skor = 0;
+    CONTENT.uji.forEach((q, i) => {
+        const st = uji.state[i];
+        if(q.t==='pg' && st.ans===q.j) skor+=10;
+        if(q.t==='bs' && st.ans===q.j) skor+=10;
+        if(q.t==='pg_kompleks'){ if(st.temp.length === q.j.length && st.temp.every(v => q.j.includes(v))) skor+=10; }
+        if(q.t==='drag_word'){
+            const ansArr = [];
+            for(let k=0; k<q.j.length; k++){ if(st.dragSlots[k]!==undefined) ansArr.push(q.w[st.dragSlots[k]]); else ansArr.push(''); }
+            if(ansArr.join('') === q.j.join('')) skor+=10;
+        }
+        if(q.t==='urut'){ if(st.order.every((val, idx) => val === idx)) skor+=10; }
+        if(q.t==='jodoh'){ let b = 0; st.matched.forEach(m => { if(m.k === m.r) b++; }); if(b === q.pairs.length) skor+=10; }
+        if(q.t==='isian'){ if(st.ans && st.ans.trim().toLowerCase() === q.j.toLowerCase()) skor+=10; }
+    });
+    uji.skor = skor; sysProgress.uji = true; uji.step = CONTENT.uji.length; 
+    renderSkorAkhir('uji');
+}
+
+// ================== LAYAR HASIL AKHIR & LOG HASIL ==================
+function renderSkorAkhir(ctx) {
+  let btnRetry = '', skorTampil = 0, pesan = '', icon = '⭐';
+  let reviewHTML = '';
+
+  if(ctx === 'bermain') {
+      skorTampil = skorBermain; pesan = "SIMULATION PASSED"; icon='⚙️';
+      btnRetry = `<button class="btn-3d" style="padding:15px 30px;" onclick="main.state=[]; startBermain()">RELOAD()</button>`;
+  } else if (ctx === 'berlatih') {
+      skorTampil = Math.round(latih.skor / CONTENT.latih.length * 100);
+      pesan = skorTampil >= 80 ? "CODE EXECUTED!" : "SYNTAX ERROR!"; icon='⚡';
+      btnRetry = `<button class="btn-3d" style="padding:15px 30px;" onclick="latih.state=[]; startBerlatih()">RETRY()</button>`;
+  } else if (ctx === 'uji') {
+      skorTampil = uji.skor; icon='☠️';
+      pesan = skorTampil >= 80 ? "SYSTEM CLEARED!" : "SYSTEM FAILURE!";
+      bgmBoss.pause(); if(bgmStarted) bgmUtama.play().catch(e=>console.log(e));
+      
+      reviewHTML = `<div style="text-align:left; width:100%; max-width:800px; max-height: 200px; overflow-y: auto; background: #090c10; border: 1px dashed #30363d; padding: 15px; border-radius: 4px; margin-top: 15px; font-size: 13px; font-family: var(--font-code);">
+        <div style="color:var(--neon-cyan); margin-bottom:15px; font-weight:bold; border-bottom:1px solid #30363d; padding-bottom:5px;">> LOG_HASIL_EKSEKUSI (KUNCI JAWABAN)</div>`;
+      
+      CONTENT.uji.forEach((q, i) => {
+          const st = uji.state[i]; let userAns = 'Tidak dijawab', correctAns = '', isBenar = false;
+
+          if (q.t === 'pg') { correctAns = q.opsi[q.j]; if (st.ans !== null) userAns = q.opsi[st.ans]; isBenar = (st.ans === q.j); } 
+          else if (q.t === 'bs') { correctAns = q.j ? 'TRUE' : 'FALSE'; if (st.ans !== null) userAns = st.ans ? 'TRUE' : 'FALSE'; isBenar = (st.ans === q.j); } 
+          else if (q.t === 'pg_kompleks') { correctAns = q.j.map(idx => q.opsi[idx]).join(', '); userAns = st.temp.length ? st.temp.map(idx => q.opsi[idx]).join(', ') : 'Tidak dijawab'; isBenar = (st.temp.length === q.j.length && st.temp.every(v => q.j.includes(v))); } 
+          else if (q.t === 'drag_word') { correctAns = q.j.join(' - '); let arr = []; for(let k=0; k<q.j.length; k++){ if(st.dragSlots[k]!==undefined) arr.push(q.w[st.dragSlots[k]]); else arr.push('___'); } userAns = arr.join(' - '); isBenar = (arr.join('') === q.j.join('')); } 
+          else if (q.t === 'urut') { correctAns = q.urut.join('<br>&nbsp;&nbsp;↓ '); userAns = st.order.map(idx => q.urut[idx]).join('<br>&nbsp;&nbsp;↓ '); isBenar = st.order.every((val, idx) => val === idx); } 
+          else if (q.t === 'jodoh') { correctAns = "Pasangan harus sesuai instruksi."; let b = 0; st.matched.forEach(m => { if(m.k === m.r) b++; }); isBenar = (b === q.pairs.length); userAns = isBenar ? "Semua Terhubung" : "Ada yang salah/kurang tepat"; } 
+          else if (q.t === 'isian') { correctAns = q.j.toUpperCase(); userAns = st.ans ? st.ans.toUpperCase() : 'Tidak dijawab'; isBenar = (st.ans && st.ans.trim().toLowerCase() === q.j.toLowerCase()); }
+
+          let color = isBenar ? 'var(--neon-green)' : 'var(--neon-red)';
+          let iconMark = isBenar ? '✓' : '✕';
+
+          reviewHTML += `
+          <div style="margin-bottom: 12px; border-bottom: 1px dashed #30363d; padding-bottom: 12px;">
+              <div style="color: #fff; margin-bottom: 5px;">Q${i+1}: ${q.soal || (q.t==='jodoh'?'Cocokkan Tipe Data dengan Contoh Nilainya!':'')}</div>
+              <div style="color: ${color};">Jawabanmu: ${userAns} [${iconMark}]</div>
+              ${!isBenar ? `<div style="color: var(--neon-cyan); margin-top:6px; font-weight:bold;">Kunci: ${correctAns}</div>` : ''}
+          </div>`;
+      });
+      reviewHTML += `</div>`;
+  }
+  
+  let flexAdjust = ctx === 'uji' ? 'justify-content:flex-start; padding-top:10px;' : 'justify-content:center;';
+  let fontAdjust = ctx === 'uji' ? 'font-size:60px;' : 'font-size:80px;';
+  let iconAdjust = ctx === 'uji' ? 'font-size:40px; margin-bottom:5px;' : 'font-size:60px; margin-bottom:10px;';
+
+  document.getElementById(`${ctx}-next`).disabled=true;
+  document.getElementById(`${ctx}-content`).innerHTML=`
+  <div class="center-col" style="align-items:center; text-align:center; ${flexAdjust}">
+    <div style="${iconAdjust}">${icon}</div>
+    <h2 style="font-size:20px; color:var(--neon-cyan); margin:0 0 5px; font-family:var(--font-code);">${pesan}</h2>
+    <p style="font-size:12px; color:var(--text-dim); margin:0; text-transform:uppercase;">Final Score</p>
+    <p style="${fontAdjust} font-weight:900; color:#fff; margin:0; font-family:var(--font-code); text-shadow: 0 0 20px rgba(255,255,255,0.2); line-height:1;">${skorTampil}</p>
+    
+    ${reviewHTML}
+
+    <div style="display:flex; gap:15px; margin-top:20px;">
+        ${btnRetry}
+        <button class="btn-3d btn-hijau" style="padding:15px 30px;" onclick="goMenu()">RETURN_HOME()</button>
+    </div>
+  </div>`;
+}
+
+function redrawLines(){
+    const screens = [{obj: main, cls: 'scr-bermain'}, {obj: uji, cls: 'scr-uji'}];
+    screens.forEach(s => {
+        const sc = document.getElementById(s.cls);
+        if(sc.classList.contains('active') && s.obj.state[s.obj.step] && CONTENT[s.cls==='scr-bermain'?'bermain':'uji'][s.obj.step].t === 'jodoh'){
+            const st = s.obj.state[s.obj.step]; const wrap = sc.querySelector('.jodoh-wrap');
+            if(!wrap) return;
+            let svg = wrap.querySelector('svg'); if(!svg){ svg = document.createElementNS('http://www.w3.org/2000/svg','svg'); svg.style.position='absolute'; svg.style.inset='0'; svg.style.width='100%'; svg.style.height='100%'; svg.style.pointerEvents='none'; svg.style.zIndex='1'; wrap.appendChild(svg); }
+            svg.innerHTML = '';
+            st.matched.forEach(n => {
+                let el1, el2;
+                if(typeof n === 'object') { el1 = wrap.querySelector(`[data-side="k"][data-n="${n.k}"]`); el2 = wrap.querySelector(`[data-side="r"][data-n="${n.r}"]`); }
+                else { el1 = wrap.querySelector(`[data-side="k"][data-n="${n}"]`); el2 = wrap.querySelector(`[data-side="r"][data-n="${n}"]`); }
+                if(el1 && el2) {
+                    const wrapRect = wrap.getBoundingClientRect(), rect1 = el1.getBoundingClientRect(), rect2 = el2.getBoundingClientRect();
+                    const scale = Math.min(window.innerWidth/1280, window.innerHeight/720);
+                    const line = document.createElementNS('http://www.w3.org/2000/svg','line');
+                    line.setAttribute('x1', (rect1.right - wrapRect.left)/scale); line.setAttribute('y1', ((rect1.top - wrapRect.top) + rect1.height/2)/scale);
+                    line.setAttribute('x2', (rect2.left - wrapRect.left)/scale); line.setAttribute('y2', ((rect2.top - wrapRect.top) + rect2.height/2)/scale);
+                    line.setAttribute('stroke', 'var(--neon-cyan)'); line.setAttribute('stroke-width', '4'); line.setAttribute('stroke-linecap', 'round');
+                    svg.appendChild(line);
+                }
+            });
+        }
+    });
+}
+
+/* =======================================================================
+   SISTEM ANTI COPY-PASTE (SECURITY PROTOCOL)
+   ======================================================================= */
+document.addEventListener('paste', function(e) {
+    if(e.target.id === 'input-mengetik' || e.target.id === 'input-ngoding') {
+        e.preventDefault();
+        sfxSalah();
+        showSystemToast('> SECURITY EXCEPTION: Otorisasi clipboard ditolak.<br>Sistem mendeteksi manipulasi copy-paste.<br>Silakan eksekusi pengetikan secara manual!', 'error');
+    }
+});
+
+/* =======================================================================
+   LOGIKA LATIHAN MENGETIK 10 JARI (5 SOAL)
+   ======================================================================= */
+const typingData = [
+    "Algoritma adalah deretan instruksi logis untuk menyelesaikan sebuah masalah.",
+    "Pemrograman prosedural membaca kode secara berurutan dari atas ke bawah.",
+    "Variabel berfungsi untuk menyimpan data memori yang nilainya dapat berubah.",
+    "Tipe data string selalu digunakan untuk menyimpan data kumpulan teks karakter.",
+    "Percabangan digunakan untuk mengambil keputusan logis berdasarkan kondisi."
+];
+let ketikStep = 0;
+
+function startKetik() {
+    sfxBouncing();
+    ketikStep = 0;
+    showScreen('scr-ketik');
+    renderKetik();
+}
+
+function renderKetik() {
+    setProgress('ketik-pfill', 'ketik-plabel', ketikStep + 1, typingData.length);
+    document.getElementById('ketik-target').innerHTML = typingData[ketikStep];
+    const inputEl = document.getElementById('input-mengetik');
+    inputEl.value = '';
+    inputEl.disabled = false;
+    inputEl.focus();
+    
+    inputEl.oninput = function() {
+        const targetText = typingData[ketikStep];
+        const typedText = inputEl.value;
+        let formattedText = '';
+
+        for (let i = 0; i < targetText.length; i++) {
+            if (i < typedText.length) {
+                if (typedText[i] === targetText[i]) {
+                    formattedText += `<span class="typing-highlight">${targetText[i]}</span>`;
+                } else {
+                    formattedText += `<span class="typing-error">${targetText[i]}</span>`;
+                }
+            } else {
+                formattedText += targetText[i];
+            }
+        }
+        document.getElementById('ketik-target').innerHTML = formattedText;
+
+        if (typedText === targetText) {
+            sfxBenar();
+            inputEl.disabled = true;
+            setTimeout(() => {
+                ketikStep++;
+                if (ketikStep < typingData.length) {
+                    renderKetik();
+                } else {
+                    sfxSukses();
+                    sysProgress.ketik = true;
+                    goMenu();
+                }
+            }, 1000);
+        }
+    };
+}
+
+/* =======================================================================
+   LOGIKA SPEED CODING (100 KATA BOSS LEVEL) & PEMBERSIHAN KODE
+   ======================================================================= */
+const codingData = `# Program Evaluasi Nilai Algoritma dan Pemrograman
+# Memeriksa daftar nilai dan menentukan status siswa
+
+def hitung_rata_rata_kelas(daftar_nilai):
+    jumlah_total = 0
+    batas_lulus = 75
+    
+    # Perulangan menghitung total
+    for nilai in daftar_nilai:
+        jumlah_total = jumlah_total + nilai
+        
+    rata_rata = jumlah_total / len(daftar_nilai)
+    
+    # Percabangan status kelulusan
+    if rata_rata >= batas_lulus:
+        status = "Lulus Uji Kompetensi"
+    else:
+        status = "Wajib Remedial"
+        
+    print("Nilai Rata-rata:", rata_rata)
+    print("Status Akhir:", status)
+    return status
+
+data_ujian = [80, 75, 90, 65, 88]
+hitung_rata_rata_kelas(data_ujian)`;
+
+let ngodingTimerInterval = null;
+let ngodingTime = 0;
+let isNgodingStarted = false;
+
+// Fungsi untuk menormalisasi kode Python sebelum dikomparasi (Cegah bug spasi di baris kosong)
+function cleanPythonCode(code) {
+    return code
+        .replace(/\r\n/g, '\n')      // Seragamkan format enter windows/mac
+        .split('\n')                 // Pecah per baris
+        .map(line => line.trimEnd()) // Hapus spasi siluman di UJUNG KANAN setiap baris
+        .join('\n')                  // Gabungkan kembali
+        .trim();                     // Hapus enter kosong berlebih di awal/akhir dokumen
+}
+
+document.getElementById('input-ngoding').addEventListener('keydown', function(e) {
+    if (e.key === 'Tab') {
+        e.preventDefault(); 
+        let start = this.selectionStart;
+        let end = this.selectionEnd;
+        this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
+        this.selectionStart = this.selectionEnd = start + 4;
+        let event = new Event('input', { bubbles: true });
+        this.dispatchEvent(event);
+    }
+});
+
+function mulaiNgoding() {
+    sfxBouncing();
+    closeModal('modal-rules-ngoding');
+    showScreen('scr-ngoding');
+    
+    document.getElementById('ngoding-target').innerText = codingData;
+    const inputEl = document.getElementById('input-ngoding');
+    inputEl.value = '';
+    inputEl.disabled = false;
+    document.getElementById('ngoding-wpm').innerText = '0';
+    document.getElementById('ngoding-timer-angka').innerText = '00:00';
+    
+    ngodingTime = 0;
+    isNgodingStarted = false;
+    clearInterval(ngodingTimerInterval);
+    
+    inputEl.oninput = function() {
+        if (!isNgodingStarted && inputEl.value.length > 0) {
+            isNgodingStarted = true;
+            ngodingTimerInterval = setInterval(() => {
+                ngodingTime++;
+                let m = Math.floor(ngodingTime / 60);
+                let s = ngodingTime % 60;
+                document.getElementById('ngoding-timer-angka').innerText = `${m<10?'0':''}${m}:${s<10?'0':''}${s}`;
+                
+                let minutes = ngodingTime / 60;
+                let wpm = Math.round((inputEl.value.length / 5) / (minutes > 0 ? minutes : 1/60));
+                document.getElementById('ngoding-wpm').innerText = wpm;
+            }, 1000);
+        }
+    };
+}
+
+function cekNgodingFinal() {
+    const inputEl = document.getElementById('input-ngoding');
+    
+    let userCode = cleanPythonCode(inputEl.value);
+    let targetCode = cleanPythonCode(codingData);
+    
+    if (userCode === targetCode) {
+        sfxSukses();
+        clearInterval(ngodingTimerInterval);
+        inputEl.disabled = true;
+        let wpmFinal = document.getElementById('ngoding-wpm').innerText;
+        // Mengganti alert menjadi notifikasi hijau yang seragam
+        showSystemToast(`> SYSTEM COMPILED: Kode berhasil dieksekusi dengan sempurna!<br>> Kecepatan Pengetikan: <b>${wpmFinal} WPM</b>`, 'success');
+        sysProgress.ngoding = true;
+        // Kembali ke menu setelah popup selesai
+        setTimeout(() => goMenu(), 3500); 
+    } else {
+        sfxSalah();
+        showSystemToast('> SYNTAX ERROR:<br>Kode tidak identik. Periksa kembali huruf besar/kecil, spasi, dan indentasi!', 'error');
+    }
+}
+</script>
+</body>
+</html>
